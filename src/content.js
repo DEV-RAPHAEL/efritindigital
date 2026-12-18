@@ -131,13 +131,12 @@
           type: 'stats',
           eyebrow: 'Why choose us',
           title: 'Results that we successfully deliver',
-          body: 'Over the years we have helped businesses of every size move faster, work smarter and grow with confidence.',
           image: img('h1_img-2.jpg'),
           images: [img('about-img1.jpg')],
           items: [
-            { value: '400+', label: 'projects completed', body: 'Over 400 successful projects delivered to our clients worldwide.' },
+            { value: '475+', label: 'projects completed', body: 'Over 400 successful projects delivered to our clients worldwide.' },
             { value: '98%', label: 'satisfied customers', body: 'A 98% satisfaction rate across all our consulting services.' },
-            { value: '843K+', label: 'hours saved', body: 'Our efficiency strategies have saved clients over 843,000 hours collectively.' }
+            { value: '843K+', label: 'hours saved', body: 'Our efficiency strategies have saved clients over 800,000 hours collectively.' }
           ]
         },
         {

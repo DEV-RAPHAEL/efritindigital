@@ -374,8 +374,8 @@ function StatsSection({ section }) {
         {section.body && <p className="section-lead">{section.body}</p>}
         <div className="stats-layout">
           <div className="stats-main" data-reveal="left">
-            {section.image && <img className="stats-small" src={section.image} alt="" />}
             <div className="stats-list">
+              {section.image && <img className="stats-small" src={section.image} alt="" />}
               {(section.items || []).map((item, index) => (
                 <div className="stat" key={index} data-reveal="up" style={revealDelay(index)}>
                   <strong><AnimatedNumber value={item.value} /></strong>
