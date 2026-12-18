@@ -1,0 +1,926 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { SANITY } from './config.js';
+import { PAGES, SITE } from './content.js';
+
+const ROUTES = [
+  { path: '/', key: 'home', slug: 'home' },
+  { path: '/about-us', key: 'about', slug: 'about-us' },
+  { path: '/our-services', key: 'services', slug: 'our-services' },
+  { path: '/case-studies', key: 'cases', slug: 'case-studies-01' },
+  { path: '/news', key: 'news', slug: 'blog' },
+  { path: '/contact', key: 'contact', slug: 'contact' }
+];
+
+function compact(object = {}) {
+  return Object.fromEntries(Object.entries(object).filter(([, value]) => value != null));
+}
+
+function normalizeCta(cta) {
+  if (!cta || typeof cta !== 'object') return null;
+  return { label: cta.label || '', href: cta.href || '#' };
+}
+
+function normalizeItem(item = {}) {
+  const clean = compact(item);
+  const imageKeys = { imageUrl: 'image', iconUrl: 'icon', logoUrl: 'logo' };
+  Object.entries(imageKeys).forEach(([from, to]) => {
+    if (clean[from]) clean[to] = clean[from];
+  });
+  const cta = normalizeCta(clean.cta);
+  if (cta) clean.cta = cta;
+  return clean;
+}
+
+function normalizeSection(section = {}) {
+  const clean = compact(section);
+  const imageKeys = { imageUrl: 'image', decorUrl: 'decor', signatureUrl: 'signature' };
+  Object.entries(imageKeys).forEach(([from, to]) => {
+    if (clean[from]) clean[to] = clean[from];
+  });
+  if (clean.imageUrls?.length) clean.images = clean.imageUrls;
+  if (clean.items) clean.items = clean.items.map(normalizeItem);
+  if (clean.features) clean.features = clean.features.map(normalizeItem);
+  if (clean.sidebar?.popular) {
+    clean.sidebar = { ...clean.sidebar, popular: clean.sidebar.popular.map(normalizeItem) };
+  }
+  const cta = normalizeCta(clean.cta);
+  if (cta) clean.cta = cta;
+  return clean;
+}
+
+function normalizePage(result, fallback) {
+  const clean = compact(result);
+  const sections = (clean.sections?.length ? clean.sections : fallback.sections || []).map((section, index) => {
+    const base = fallback.sections?.[index] || {};
+    return { ...base, ...normalizeSection(section) };
+  });
+  return { ...fallback, ...clean, sections };
+}
+
+function SmartLink({ href = '#', children, ...rest }) {
+  if (href.startsWith('/')) {
+    return <Link to={href} {...rest}>{children}</Link>;
+  }
+  return <a href={href} {...rest}>{children}</a>;
+}
+
+function Heading({ as: Tag = 'h2', text = '', className = '' }) {
+  const lines = String(text).split('|');
+  return (
+    <Tag className={className}>
+      {lines.map((line, index) => <span key={index}>{line}</span>)}
+    </Tag>
+  );
+}
+
+function Eyebrow({ children }) {
+  if (!children) return null;
+  return <div className="eyebrow">{children}</div>;
+}
+
+function Arrow() {
+  return <span aria-hidden="true">→</span>;
+}
+
+function revealDelay(index) {
+  return { transitionDelay: `${Math.min(index, 8) * 60}ms` };
+}
+
+function AnimatedNumber({ value }) {
+  const ref = useRef(null);
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    const match = String(value).match(/^([\d.]+)(.*)$/);
+    const node = ref.current;
+    if (!match || !node || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const target = parseFloat(match[1]);
+    const suffix = match[2];
+    const duration = 1200;
+    let frame;
+
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+        setDisplay(`${Number.isInteger(target) ? Math.round(current) : current.toFixed(1)}${suffix}`);
+        if (progress < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [value]);
+
+  return <span ref={ref}>{display}</span>;
+}
+
+function useReveal(page) {
+  useEffect(() => {
+    const nodes = document.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) {
+      nodes.forEach((node) => node.classList.add('in'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [page]);
+}
+
+function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  return (
+    <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
+      <div className="container nav-wrap">
+        <Link to="/" className="brand" aria-label={`${SITE.brand} home`}>
+          <img src={SITE.logo} alt={SITE.brand} />
+        </Link>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label="Toggle navigation"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span /><span /><span />
+        </button>
+        <nav className={`main-nav${open ? ' open' : ''}`} aria-label="Main navigation">
+          <ul>
+            {SITE.nav.map((item, index) => (
+              <li
+                key={item.label}
+                className={`nav-item${item.children ? ' has-submenu' : ''}${index ? ' with-dot' : ''}`}
+              >
+                {index > 0 && <span className="nav-dot" aria-hidden="true">•</span>}
+                <NavLink
+                  to={item.href}
+                  end={item.href === '/'}
+                  className={({ isActive }) => (isActive ? 'active' : undefined)}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </NavLink>
+                {item.children && (
+                  <ul className="submenu">
+                    {item.children.map((child) => (
+                      <li key={child.label}>
+                        <NavLink
+                          to={child.href}
+                          className={({ isActive }) => (isActive ? 'active' : undefined)}
+                          onClick={() => setOpen(false)}
+                        >
+                          {child.label}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <SmartLink href="/contact" className="btn btn-small header-cta">
+          Get In Touch <Arrow />
+        </SmartLink>
+      </div>
+    </header>
+  );
+}
+
+function HeroSection({ section }) {
+  const [firstLine = '', secondLine = ''] = String(section.title).split('|');
+  const [firstWord, ...restWords] = secondLine.split(' ');
+  const lastWords = restWords.join(' ');
+
+  return (
+    <section className="hero" data-reveal="up">
+      <div className="hero-shapes" aria-hidden="true">
+        {(section.shapes || []).map((shape, index) => (
+          <img key={index} className={`hero-shape shape-${index + 1}`} src={shape} alt="" />
+        ))}
+      </div>
+      <div className="container hero-inner">
+        <div className="hero-copy">
+          <h1>
+            <span>{firstLine}</span>
+            <span className="hero-line-two">
+              {firstWord}{' '}
+              <span className="hero-inline-avatars">
+                {(section.avatars || []).map((avatar, index) => (
+                  <img key={index} src={avatar} alt="" />
+                ))}
+              </span>{' '}
+              {lastWords}
+            </span>
+          </h1>
+          {section.cta && (
+            <SmartLink className="btn btn-outline" href={section.cta.href}>
+              {section.cta.label} <Arrow />
+            </SmartLink>
+          )}
+          <div className="hero-proof" data-reveal="right">
+            <strong><AnimatedNumber value={section.stat} /></strong>
+            <small>{section.statLabel}</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PageHeroSection({ section }) {
+  return (
+    <section className="page-hero" data-reveal="up">
+      <div className="container">
+        {section.eyebrow && <div className="breadcrumb">{section.eyebrow}</div>}
+        <Heading as="h1" text={section.title} />
+        {section.body && <p className="section-lead">{section.body}</p>}
+      </div>
+    </section>
+  );
+}
+
+function SplitSection({ section }) {
+  const isPanel = Boolean(section.sideTitle && section.image);
+
+  return (
+    <section className={`section split-section${isPanel ? ' with-panel' : ''}`}>
+      <div className={`container split-grid${section.reverse ? ' reverse' : ''}`}>
+        {isPanel ? (
+          <div className="side-card" data-reveal="right">
+            <span className="side-card-label">Need help</span>
+            <img src={section.image} alt="" />
+            <h3>{section.sideTitle}</h3>
+            <p>{section.sideBody}</p>
+            <SmartLink className="side-card-link" href="/contact">Book a callback <Arrow /></SmartLink>
+            <SmartLink className="side-card-arrow" href="/contact" aria-label="Book a callback"><Arrow /></SmartLink>
+          </div>
+        ) : section.image ? (
+          <div className="split-media" data-reveal={section.reverse ? 'left' : 'right'}>
+            <img src={section.image} alt="" />
+          </div>
+        ) : null}
+        <div className="split-copy" data-reveal={section.reverse ? 'right' : 'left'}>
+          <Eyebrow>{section.eyebrow}</Eyebrow>
+          <Heading as="h2" text={section.title} className="section-title" />
+          {section.body && <p className="section-lead">{section.body}</p>}
+          {(section.features || []).map((feature, index) => (
+            <div className="feature feature-card" key={index} style={revealDelay(index)}>
+              {feature.icon && <img className="feature-icon" src={feature.icon} alt="" />}
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </div>
+          ))}
+          {section.quote && (
+            <blockquote>
+              {section.quote}
+              {section.quoteBy && <cite>{section.quoteBy}</cite>}
+            </blockquote>
+          )}
+          {section.signature && <img className="signature" src={section.signature} alt="" />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServicesSection({ section }) {
+  const [open, setOpen] = useState(0);
+  const items = section.items || [];
+  const image = section.image || items[0]?.image;
+
+  return (
+    <section className="section services-dark">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        {section.body && <p className="section-lead">{section.body}</p>}
+        <div className="services-layout">
+          {image && <img className="services-image" src={image} alt="" data-reveal="left" />}
+          <div className="service-accordion" data-reveal="right">
+            {items.map((item, index) => (
+              <div className={`service-row${open === index ? ' open' : ''}`} key={index} style={revealDelay(index)}>
+                <button
+                  type="button"
+                  className="service-row-head"
+                  aria-expanded={open === index}
+                  onClick={() => setOpen(open === index ? -1 : index)}
+                >
+                  <span>{item.title}</span>
+                  <span className="service-toggle" aria-hidden="true">{open === index ? '−' : '+'}</span>
+                </button>
+                {open === index && (
+                  <div className="service-row-body">
+                    <p>{item.body}</p>
+                    {item.tags?.length > 0 && (
+                      <div className="tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+        {section.cta && (
+          <SmartLink className="btn services-cta" href={section.cta.href}>
+            {section.cta.label} <Arrow />
+          </SmartLink>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function StatsSection({ section }) {
+  const featureImage = section.images?.[0] || section.image;
+
+  return (
+    <section className="section stats">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        {section.body && <p className="section-lead">{section.body}</p>}
+        <div className="stats-layout">
+          <div className="stats-main" data-reveal="left">
+            {section.image && <img className="stats-small" src={section.image} alt="" />}
+            <div className="stats-list">
+              {(section.items || []).map((item, index) => (
+                <div className="stat" key={index} data-reveal="up" style={revealDelay(index)}>
+                  <strong><AnimatedNumber value={item.value} /></strong>
+                  <span>{item.label}</span>
+                  {item.body && <p>{item.body}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+          {featureImage && (
+            <div className="stats-feature" data-reveal="right">
+              <img src={featureImage} alt="" />
+              <span className="stats-badge">Development<br />Agency</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectsSection({ section }) {
+  return (
+    <section className="section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        {section.body && <p className="section-lead">{section.body}</p>}
+        <div className="project-grid">
+          {(section.items || []).map((project, index) => (
+            <article className={`project-card tone-${index % 4}`} key={index} data-reveal="scale" style={revealDelay(index)}>
+              <SmartLink href={project.href || '#/case-studies'}>
+                <img src={project.image} alt="" />
+              </SmartLink>
+              {project.logo && <img className="project-logo" src={project.logo} alt="" />}
+              <div className="project-meta">
+                <span>{project.category}</span>
+                <h3>{project.title}</h3>
+              </div>
+            </article>
+          ))}
+        </div>
+        {section.cta && (
+          <SmartLink className="text-link center" href={section.cta.href}>
+            {section.cta.label} <Arrow />
+          </SmartLink>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function TeamSection({ section }) {
+  return (
+    <section className="section team-section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        {section.body && <p className="section-lead">{section.body}</p>}
+        <div className="team-grid">
+          {(section.items || []).map((member, index) => (
+            <article className="team-card" key={index} data-reveal="up" style={revealDelay(index)}>
+              <div className="team-photo"><img src={member.image} alt="" /></div>
+              <div className="team-body">
+                <h3>{member.name}</h3>
+                <span>{member.role}</span>
+                <p>{member.bio || member.body}</p>
+                {member.phone && <a href={`tel:${member.phone.replace(/[^\d+]/g, '')}`}>{member.phone}</a>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TestimonialsSection({ section }) {
+  return (
+    <section className="section testimonials">
+      <TestimonialsContent section={section} />
+    </section>
+  );
+}
+
+function TestimonialsContent({ section }) {
+  const [active, setActive] = useState(1);
+  const items = section.items || [];
+  const item = items[active] || items[0] || {};
+  if (!items.length) return null;
+
+  return (
+    <div className="container testimonial-wrap">
+      <div className="testimonial-head">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+      </div>
+      <figure className="quote-card" data-reveal="scale">
+        <p>{item.quote || item.body}</p>
+        <figcaption>
+          <cite>{item.name || item.title}<span> • {item.role || item.category}</span></cite>
+        </figcaption>
+      </figure>
+      <div className="quote-dots" aria-label="Testimonials">
+        {items.map((_, index) => (
+          <button
+            key={index}
+            type="button"
+            className={active === index ? 'active' : undefined}
+            aria-label={`Show testimonial ${index + 1}`}
+            aria-current={active === index}
+            onClick={() => setActive(index)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PostsSection({ section }) {
+  const items = section.items || [];
+  const [featured, ...rest] = items;
+  const href = (post) => post.href || '#/news';
+  const meta = (post) => (
+    <div className="post-meta">
+      <span>{post.category}</span>
+      <span>{post.date}</span>
+    </div>
+  );
+
+  const cards = items.map((post, index) => (
+    <article className="post-card" key={index} data-reveal="up" style={revealDelay(index)}>
+      <SmartLink href={href(post)}><img src={post.image} alt="" /></SmartLink>
+      <div className="post-body">
+        {meta(post)}
+        <h3><SmartLink href={href(post)}>{post.title}</SmartLink></h3>
+      </div>
+    </article>
+  ));
+
+  return (
+    <section className="section posts-section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        {section.body && <p className="section-lead">{section.body}</p>}
+        {!section.sidebar && featured && (
+          <article className="post-featured" data-reveal="up">
+            <SmartLink href={href(featured)}><img src={featured.image} alt="" /></SmartLink>
+            <div className="post-featured-body">
+              {meta(featured)}
+              <h2><SmartLink href={href(featured)}>{featured.title}</SmartLink></h2>
+              {featured.body && <p>{featured.body}</p>}
+            </div>
+          </article>
+        )}
+        <div className={`post-grid${section.sidebar ? ' with-sidebar' : ' post-list-modern'}`}>
+          {section.sidebar ? (
+            <>
+              <div className="post-list">{cards}</div>
+              <aside className="blog-sidebar">
+                <h3>Popular posts</h3>
+                <ul>
+                  {(section.sidebar.popular || []).map((post, index) => (
+                    <li key={index}>
+                      <img src={post.image} alt="" />
+                      <div>
+                        <SmartLink href={href(post)}>{post.title}</SmartLink>
+                        <span>{post.date}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {(section.sidebar.categories || []).length > 0 && (
+                  <>
+                    <h3>Categories</h3>
+                    <ul>{section.sidebar.categories.map((category) => <li key={category}>{category}</li>)}</ul>
+                  </>
+                )}
+                {(section.sidebar.tags || []).length > 0 && (
+                  <>
+                    <h3>Tags</h3>
+                    <div className="tags">
+                      {section.sidebar.tags.map((tag) => <SmartLink key={tag} href="/news">{tag}</SmartLink>)}
+                    </div>
+                  </>
+                )}
+              </aside>
+            </>
+          ) : rest.map((post, index) => (
+            <article className="post-row" key={index} data-reveal="up" style={revealDelay(index)}>
+              <SmartLink href={href(post)}><img src={post.image} alt="" /></SmartLink>
+              <div className="post-row-body">
+                {meta(post)}
+                <h3><SmartLink href={href(post)}>{post.title}</SmartLink></h3>
+              </div>
+              <span className="post-row-date">{post.date}</span>
+            </article>
+          ))}
+        </div>
+        {section.cta && (
+          <SmartLink className="text-link center" href={section.cta.href}>
+            {section.cta.label} <Arrow />
+          </SmartLink>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function CardsSection({ section }) {
+  return (
+    <section className="section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        <div className={`card-grid cols-${section.columns || 3}`}>
+          {(section.items || []).map((card, index) => (
+            <article className="info-card" key={index} data-reveal="scale" style={revealDelay(index)}>
+              {card.meta && <span className="card-index">{card.meta}</span>}
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+              {card.cta && (
+                <SmartLink className="text-link" href={card.cta.href}>
+                  {card.cta.label} <Arrow />
+                </SmartLink>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FeaturesSection({ section }) {
+  return (
+    <section className="section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        <div className="feature-layout">
+          <div data-reveal="left">
+            {(section.items || []).map((feature, index) => (
+              <div className="feature" key={index}>
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="feature-gallery" data-reveal="right">
+            {(section.images || []).map((image, index) => <img src={image} alt="" key={index} />)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CalloutSection({ section }) {
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="callout" data-reveal="scale">
+          <div>
+            <Eyebrow>{section.eyebrow}</Eyebrow>
+            <Heading as="h2" text={section.title} className="section-title" />
+            {section.body && <p className="section-lead">{section.body}</p>}
+            {section.cta && (
+              <SmartLink className="btn" href={section.cta.href}>
+                {section.cta.label} <Arrow />
+              </SmartLink>
+            )}
+          </div>
+          {section.image && <img src={section.image} alt="" />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AwardsSection({ section }) {
+  return (
+    <section className="section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        <div className="award-list">
+          {(section.items || []).map((award, index) => (
+            <div className="award" key={index} data-reveal="left" style={revealDelay(index)}>
+              <strong>{award.title}</strong>
+              <span>{award.body}</span>
+              <em>{award.year || award.meta}</em>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OfficesSection({ section }) {
+  return (
+    <section className="section">
+      <div className="container">
+        <Eyebrow>{section.eyebrow}</Eyebrow>
+        <Heading as="h2" text={section.title} className="section-title" />
+        {section.body && <p className="section-lead">{section.body}</p>}
+        <div className="office-grid">
+          {(section.items || []).map((office, index) => (
+            <div className="office" key={index} data-reveal="up" style={revealDelay(index)}>
+              <h3>{office.city || office.title}</h3>
+              <p>{office.address || office.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ContactFormSection() {
+  const [note, setNote] = useState('');
+  return (
+    <section className="section">
+      <div className="container contact-form-wrap">
+        <form className="contact-form" data-reveal="left" onSubmit={(event) => {
+          event.preventDefault();
+          setNote('Demo only — connect a form endpoint to receive messages.');
+        }}>
+          <label>Your name<input name="name" required /></label>
+          <label>Email<input name="email" type="email" required /></label>
+          <label>Subject<input name="subject" required /></label>
+          <label>Message<textarea name="message" rows="6" required /></label>
+          <button className="btn" type="submit">Send message <Arrow /></button>
+          {note && <p className="form-note" role="status">{note}</p>}
+        </form>
+        <div className="contact-details" data-reveal="right">
+          <h3>Contact information</h3>
+          <p><strong>Address</strong><br />{SITE.address}</p>
+          <p><strong>Email</strong><br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+          <p><strong>Phone</strong><br /><a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a></p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CtaSection({ section }) {
+  const [email, setEmail] = useState('');
+  const [note, setNote] = useState('');
+  return (
+    <section className="section cta-section">
+      <div className="container">
+        <div className="cta-panel" data-reveal="up">
+          <div>
+            <Eyebrow>{section.eyebrow}</Eyebrow>
+            <Heading as="h2" text={section.title} />
+            {section.body && <p>{section.body}</p>}
+            {section.href && (
+              <SmartLink className="btn" href={section.href}>
+                {section.label || 'Get in touch'} <Arrow />
+              </SmartLink>
+            )}
+          </div>
+          <div className="cta-newsletter">
+            <h3>{section.newsletter || 'Get the latest inspiration & insights'}</h3>
+            <form className="newsletter-form" onSubmit={(event) => {
+              event.preventDefault();
+              setNote(`Demo only — ${email} was not submitted.`);
+              setEmail('');
+            }}>
+              <input
+                type="email"
+                aria-label="Email address"
+                placeholder="Your email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+              <button type="submit" aria-label="Subscribe"><Arrow /></button>
+              {note && <p className="form-note" role="status">{note}</p>}
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const SECTION_RENDERERS = {
+  hero: HeroSection,
+  pageHero: PageHeroSection,
+  split: SplitSection,
+  services: ServicesSection,
+  stats: StatsSection,
+  projects: ProjectsSection,
+  team: TeamSection,
+  testimonials: TestimonialsSection,
+  posts: PostsSection,
+  cards: CardsSection,
+  features: FeaturesSection,
+  callout: CalloutSection,
+  awards: AwardsSection,
+  offices: OfficesSection,
+  contactForm: ContactFormSection,
+  cta: CtaSection
+};
+
+function EmptySection() {
+  return null;
+}
+
+function Section({ section }) {
+  const Renderer = SECTION_RENDERERS[section.type] || EmptySection;
+  return <Renderer section={section} />;
+}
+
+function Page({ slug, fallback }) {
+  const [page, setPage] = useState(fallback);
+
+  useEffect(() => {
+    let active = true;
+    window.scrollTo(0, 0);
+    setPage(fallback);
+    if (!SANITY.projectId) return () => { active = false; };
+
+    const query = `*[_type == "routePage" && slug.current == "${slug}"][0]{ title, "slug": slug.current, description, sections[]{ ..., "imageUrl": image.asset->url, "decorUrl": decor.asset->url, "signatureUrl": signature.asset->url, "logoUrl": logo.asset->url, "imageUrls": images[].asset->url, "avatars": avatars[].asset->url, items[]{..., "imageUrl": image.asset->url, "logoUrl": logo.asset->url, "iconUrl": icon.asset->url}, "sidebar": sidebar{..., "popular": popular[]{..., "imageUrl": image.asset->url}} } }`;
+    const url = `https://${SANITY.projectId}.api.sanity.io/v${SANITY.apiVersion}/data/query/${SANITY.dataset}?query=${encodeURIComponent(query)}`;
+
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error('Sanity request failed');
+        return response.json();
+      })
+      .then((data) => {
+        if (active && data.result) setPage(normalizePage(data.result, fallback));
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, [slug, fallback]);
+
+  useEffect(() => {
+    document.title = page.title || fallback.title || SITE.brand;
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute('content', page.description || fallback.description || '');
+  }, [page, fallback]);
+
+  useReveal(page);
+
+  return (
+    <main>
+      {(page.sections || []).map((section, index) => <Section key={index} section={section} />)}
+    </main>
+  );
+}
+
+function Footer() {
+  const [email, setEmail] = useState('');
+  const [note, setNote] = useState('');
+
+  return (
+    <footer className="site-footer">
+      <div className="container">
+        <div className="footer-cta">
+          <div>
+            <span>Tell us about your project</span>
+            <h2>Let's talk</h2>
+          </div>
+          <div className="footer-newsletter">
+            <h3>Get the latest inspiration &amp; insights</h3>
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              setNote(`Demo only — ${email} was not submitted.`);
+              setEmail('');
+            }}>
+              <input
+                type="email"
+                aria-label="Email address"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+              <button type="submit" aria-label="Subscribe"><Arrow /></button>
+              {note && <p className="form-note" role="status">{note}</p>}
+            </form>
+          </div>
+        </div>
+        <div className="footer-grid">
+          <div>
+            <h4>Explore</h4>
+            <ul className="footer-links">
+              {SITE.footerLinks.slice(0, 5).map((link) => (
+                <li key={link.label}><SmartLink href={link.href}>{link.label}</SmartLink></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4>More</h4>
+            <ul className="footer-links">
+              {SITE.footerLinks.slice(5).map((link) => (
+                <li key={link.label}><SmartLink href={link.href}>{link.label}</SmartLink></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h4>Head office</h4>
+            <p>{SITE.address}</p>
+            <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a><br /><a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a></p>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>{SITE.copyright}</span>
+          <span>Template Designed by Opal_WP</span>
+          <button
+            className="back-to-top"
+            type="button"
+            aria-label="Back to top"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          >
+            <Arrow />
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <Routes>
+        {ROUTES.map((route) => (
+          <Route
+            key={route.slug}
+            path={route.path}
+            element={<Page slug={route.slug} fallback={PAGES[route.key]} />}
+          />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Footer />
+    </>
+  );
+}

@@ -1,0 +1,6 @@
+// Fill in from sanity.io/manage. Leave projectId empty to use bundled content.
+export const SANITY = {
+  projectId: '',
+  dataset: 'production',
+  apiVersion: '2024-10-01'
+};
