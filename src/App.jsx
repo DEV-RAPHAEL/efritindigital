@@ -87,6 +87,13 @@ function revealDelay(index) {
   return { transitionDelay: `${Math.min(index, 8) * 60}ms` };
 }
 
+function scrollToTop() {
+  window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
+}
+
 function AnimatedNumber({ value }) {
   const ref = useRef(null);
   const [display, setDisplay] = useState(value);
@@ -143,6 +150,32 @@ function useReveal(page) {
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [page]);
+}
+
+function ScrollProgress() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+        ref.current?.style.setProperty('--scroll-progress', String(Math.min(1, Math.max(0, progress))));
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return <div className="scroll-progress" ref={ref} aria-hidden="true" />;
 }
 
 function Header() {
@@ -276,11 +309,49 @@ function HeroSection({ section }) {
 
 function PageHeroSection({ section }) {
   return (
-    <section className="page-hero" data-reveal="up">
+    <section
+      className={`page-hero${section.heroImage ? ' page-hero-image' : ''}${section.variant === 'services' ? ' service-page-hero' : ''}`}
+      style={section.heroImage ? { backgroundImage: `linear-gradient(90deg, rgba(15, 17, 24, .78), rgba(15, 17, 24, .42)), url("${section.heroImage}")` } : undefined}
+      data-reveal="up"
+    >
       <div className="container">
         {section.eyebrow && <div className="breadcrumb">{section.eyebrow}</div>}
         <Heading as="h1" text={section.title} />
         {section.body && <p className="section-lead">{section.body}</p>}
+      </div>
+    </section>
+  );
+}
+
+function AboutOverviewSection({ section }) {
+  return (
+    <section className="section about-overview">
+      <div className="container">
+        <div className="about-overview-grid">
+          <Eyebrow>{section.eyebrow}</Eyebrow>
+          <div className="about-overview-copy">
+            <Heading as="h2" text={section.title} className="section-title" />
+            <p>{section.body}</p>
+            <p className="about-overview-extra">{section.extendedBody}</p>
+          </div>
+          <div className="about-brochure">
+            <Eyebrow>{section.brochure.eyebrow}</Eyebrow>
+            <h3>{section.brochure.title}</h3>
+            <img src={section.brochure.image} alt="" />
+            <SmartLink className="about-brochure-link" href={section.brochure.cta.href}>
+              <span><Arrow /></span>{section.brochure.cta.label}
+            </SmartLink>
+          </div>
+          <img className="about-overview-image" src={section.image} alt="" />
+          <div className="about-overview-stats">
+            {section.stats.map((item) => (
+              <div className="about-overview-stat" key={item.label}>
+                <span>{item.label}</span>
+                <strong><AnimatedNumber value={item.value} /></strong>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -343,6 +414,33 @@ function SplitSection({ section }) {
 
 function ServicesSection({ section }) {
   const [open, setOpen] = useState(0);
+  if (section.variant === 'grid') {
+    return (
+      <section className="section services-showcase">
+        <div className="container">
+          <div className="services-showcase-heading">
+            <Eyebrow>{section.eyebrow}</Eyebrow>
+            <Heading as="h2" text={section.title} className="section-title" />
+          </div>
+          <div className="services-card-grid">
+            {(section.items || []).map((item, index) => (
+              <article className={`service-card${index === 2 ? ' service-card-wide' : ''}`} key={item.title} data-reveal="up" style={revealDelay(index)}>
+                <div className="service-card-copy">
+                  {item.icon && <img className="service-card-icon" src={item.icon} alt="" />}
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <SmartLink className="service-card-link" href={item.href || '/contact'} aria-label={`Learn more about ${item.title}`}>
+                    <span><Arrow /></span><small>Learn More</small>
+                  </SmartLink>
+                </div>
+                <img className="service-card-image" src={item.image} alt="" />
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
   const items = section.items || [];
   const image = section.image || items[0]?.image;
 
@@ -613,13 +711,13 @@ function PostsSection({ section }) {
 
 function CardsSection({ section }) {
   return (
-    <section className="section">
+    <section className={`section cards-section${section.variant ? ` cards-${section.variant}` : ''}`}>
       <div className="container">
         <Eyebrow>{section.eyebrow}</Eyebrow>
         <Heading as="h2" text={section.title} className="section-title" />
         <div className={`card-grid cols-${section.columns || 3}`}>
           {(section.items || []).map((card, index) => (
-            <article className="info-card" key={index} data-reveal="scale" style={revealDelay(index)}>
+            <article className={`info-card${section.variant ? ` info-card-${section.variant}` : ''}`} key={index} data-reveal="scale" style={revealDelay(index)}>
               {card.meta && <span className="card-index">{card.meta}</span>}
               <h3>{card.title}</h3>
               <p>{card.body}</p>
@@ -636,7 +734,72 @@ function CardsSection({ section }) {
   );
 }
 
+function HighlightSection({ section }) {
+  return (
+    <section className="section about-highlight">
+      <div className="container highlight-layout">
+        <div className="highlight-gallery" data-reveal="left">
+          <img className="highlight-main-image" src={section.images[0]} alt="" />
+          <div className="highlight-gallery-bottom">
+            <img src={section.images[1]} alt="" />
+            <blockquote className="highlight-quote">
+              {section.quote}
+              <img src={section.signature} alt="" />
+              <cite>{section.quoteBy}</cite>
+            </blockquote>
+          </div>
+        </div>
+        <div className="highlight-copy" data-reveal="right">
+          <Eyebrow>{section.eyebrow}</Eyebrow>
+          <Heading as="h2" text={section.title} className="section-title" />
+          <p className="highlight-intro">{section.body}</p>
+          {(section.features || []).map((feature, index) => (
+            <div className="highlight-feature" key={index}>
+              <span className="highlight-feature-icon" aria-hidden="true">{['▦', '↗', '✿'][index % 3]}</span>
+              <div>
+                <h3>{feature.title}</h3>
+                <p>{feature.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FeaturesSection({ section }) {
+  const [active, setActive] = useState(0);
+  if (section.variant === 'services') {
+    return (
+      <section className="section service-why">
+        <div className="container service-why-wrap">
+          <div className="service-why-watermark" aria-hidden="true">why choose us</div>
+          <div className="service-why-panel">
+            <div className="service-why-heading">
+              <Eyebrow>{section.eyebrow}</Eyebrow>
+              <Heading as="h2" text={section.title} className="section-title" />
+            </div>
+            <div className="service-why-content">
+              <img className="service-why-image" src={section.image || section.images?.[0]} alt="Team collaborating around a workspace" />
+              <div className="service-why-list">
+                {(section.items || []).map((item, index) => (
+                  <div className={`service-why-item${active === index ? ' active' : ''}`} key={item.title}>
+                    <button type="button" aria-expanded={active === index} onClick={() => setActive(active === index ? -1 : index)}>
+                      <span className="service-why-index">{String(index + 1).padStart(2, '0')}.</span>
+                      <span>{item.title}</span>
+                      <span className="service-why-indicator" aria-hidden="true">{active === index ? '−' : '+'}</span>
+                    </button>
+                    {active === index && <p>{item.body}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="section">
       <div className="container">
@@ -645,7 +808,7 @@ function FeaturesSection({ section }) {
         <div className="feature-layout">
           <div data-reveal="left">
             {(section.items || []).map((feature, index) => (
-              <div className="feature" key={index}>
+              <div className="feature" key={index} data-reveal="up" style={revealDelay(index)}>
                 <h3>{feature.title}</h3>
                 <p>{feature.body}</p>
               </div>
@@ -752,10 +915,15 @@ function ContactFormSection() {
 function CtaSection({ section }) {
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
+  const isImageCta = Boolean(section.backgroundImage);
   return (
-    <section className="section cta-section">
+    <section className={`section cta-section${isImageCta ? ' about-cta' : ''}`}>
       <div className="container">
-        <div className="cta-panel" data-reveal="up">
+        <div
+          className="cta-panel"
+          data-reveal="up"
+          style={isImageCta ? { backgroundImage: `linear-gradient(rgba(25, 27, 38, .66), rgba(25, 27, 38, .66)), url("${section.backgroundImage}")` } : undefined}
+        >
           <div>
             <Eyebrow>{section.eyebrow}</Eyebrow>
             <Heading as="h2" text={section.title} />
@@ -794,6 +962,7 @@ function CtaSection({ section }) {
 const SECTION_RENDERERS = {
   hero: HeroSection,
   pageHero: PageHeroSection,
+  aboutOverview: AboutOverviewSection,
   split: SplitSection,
   services: ServicesSection,
   stats: StatsSection,
@@ -802,6 +971,7 @@ const SECTION_RENDERERS = {
   testimonials: TestimonialsSection,
   posts: PostsSection,
   cards: CardsSection,
+  highlight: HighlightSection,
   features: FeaturesSection,
   callout: CalloutSection,
   awards: AwardsSection,
@@ -824,7 +994,7 @@ function Page({ slug, fallback }) {
 
   useEffect(() => {
     let active = true;
-    window.scrollTo(0, 0);
+    scrollToTop();
     setPage(fallback);
     if (!SANITY.projectId) return () => { active = false; };
 
@@ -853,7 +1023,7 @@ function Page({ slug, fallback }) {
   useReveal(page);
 
   return (
-    <main>
+    <main className="route-page" key={slug}>
       {(page.sections || []).map((section, index) => <Section key={index} section={section} />)}
     </main>
   );
@@ -921,7 +1091,7 @@ function Footer() {
             className="back-to-top"
             type="button"
             aria-label="Back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={scrollToTop}
           >
             <Arrow />
           </button>
@@ -935,6 +1105,7 @@ export default function App() {
   return (
     <>
       <Header />
+      <ScrollProgress />
       <Routes>
         {ROUTES.map((route) => (
           <Route

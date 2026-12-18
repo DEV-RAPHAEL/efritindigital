@@ -63,11 +63,7 @@
     nav: [
       { label: 'Demos', href: '/' },
       { label: 'Company', href: '/about-us' },
-      { label: 'Services', href: '/our-services', children: [
-        { label: 'Services Style 01', href: '/our-services' },
-        { label: 'Services Style 02', href: '/our-services' },
-        { label: 'Services Style 03', href: '/our-services' }
-      ] },
+      { label: 'Services', href: '/our-services' },
       { label: 'Case Studies', href: '/case-studies' },
       { label: 'News', href: '/news' },
       { label: 'All Pages', href: '/contact' }
@@ -170,34 +166,30 @@
       title: 'About Us – Diteck',
       description: 'We are Diteck. A team of expert designers, developers and marketers delivering digital success.',
       sections: [
-        { type: 'pageHero', eyebrow: 'Home / About Us', title: 'We are Diteck', body: 'We’re a team of expert designers, web developers and marketers who’ve been delivering digital success for more than a decade.' },
+        { type: 'pageHero', eyebrow: 'Home / About Us', title: 'We are Diteck', body: 'We’re a team of expert designers, web developers and marketers who’ve been delivering digital success for more than a decade.', heroImage: img('h4_linkshowcase_img1.jpg') },
         {
-          type: 'split',
+          type: 'aboutOverview',
           eyebrow: 'Company overview',
           title: 'Bring new digital ideas to life',
           body: 'We are a global technology provider who assists businesses to accelerate their digital transformation journey while achieving efficiency, scalability, and lower cost of ownership. Whatever your ambition may be, we can help you set a new standard of excellence.',
           image: img('about-img1.jpg'),
-          reverse: true
-        },
-        {
-          type: 'callout',
-          eyebrow: 'Just starting out?',
-          title: 'Download a company brochure',
-          image: img('about-img2.png'),
-          cta: { label: 'Get a copy', href: '#' }
-        },
-        {
-          type: 'stats',
-          title: 'Our numbers',
-          items: [
-            { value: '10+', label: 'years experience working' },
-            { value: '50+', label: 'qualified staff' },
-            { value: '15', label: 'awards won' },
-            { value: '400+', label: 'projects completed' }
+          extendedBody: 'Whatever your ambition may be, from embracing new digital capabilities to reimagining how your business operates, we can help you set a new standard of excellence and achieve unprecedented levels of value.',
+          brochure: {
+            eyebrow: 'Just starting out?',
+            title: 'Download a company brochure',
+            image: img('about-img2.png'),
+            cta: { label: 'Get a copy', href: '#' }
+          },
+          stats: [
+            { value: '25+', label: 'years experience working' },
+            { value: '97+', label: 'qualified staff' },
+            { value: '18+', label: 'awards won' },
+            { value: '475+', label: 'projects completed' }
           ]
         },
         {
           type: 'cards',
+          variant: 'values',
           eyebrow: 'Explore company',
           title: 'Business partner you can trust',
           columns: 3,
@@ -208,9 +200,11 @@
           ]
         },
         {
-          type: 'split',
+          type: 'highlight',
           eyebrow: 'Highlight features',
           title: 'We are leader in digital solutions',
+          body: 'We’re a team of expert designers, web developers and marketers who’ve been delivering digital success for more than a decade. We excel at marketing websites, innovative web apps and mobile applications.',
+          images: [img('h4_linkshowcase_img2.jpg'), img('h4_linkshowcase_img3.jpg')],
           quote: '“We are committed to providing supportive and positive work”',
           quoteBy: 'Founder of Diteck',
           signature: img('h3_signature.png'),
@@ -232,7 +226,7 @@
             { title: 'Smartronic Featured', body: 'Interface Design Europe Award Winner', year: '2023' }
           ]
         },
-        { type: 'cta', ...cta, title: 'We are committed to delivering only the best', eyebrow: 'Connect with us', href: '/about-us', label: 'get started' }
+        { type: 'cta', ...cta, title: 'We are committed to delivering only the best', eyebrow: 'Connect with us', href: '/about-us', label: 'get started', backgroundImage: img('h4_linkshowcase_img1.jpg') }
       ]
     },
 
@@ -241,12 +235,14 @@
       title: 'Our Services – Diteck',
       description: 'Innovative digital solution services from strategy and design to development and marketing.',
       sections: [
-        { type: 'pageHero', eyebrow: 'Home / Our Services', title: 'Our Services' },
-        { type: 'services', eyebrow: 'What we do', title: 'Innovative digital solution services', items: services },
+        { type: 'pageHero', variant: 'services', eyebrow: 'Home / Our Services', title: 'Our Services', heroImage: img('service_3-768x512.jpg') },
+        { type: 'services', variant: 'grid', eyebrow: 'What we do', title: 'Innovative digital solution services', items: services },
         {
           type: 'features',
+          variant: 'services',
           eyebrow: 'why choose us',
           title: 'Reimagined user experiences',
+          image: img('h4_linkshowcase_img1.jpg'),
           items: [
             { title: 'Customized Solutions', body: 'Building strong media connections to elevate your brand’s visibility and credibility.' },
             { title: 'Expert Teams', body: 'We’re a team of strategic working globally with largest brands, We believe that progress only happens.' },
