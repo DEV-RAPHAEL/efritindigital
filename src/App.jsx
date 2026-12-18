@@ -288,35 +288,46 @@ function PageHeroSection({ section }) {
 
 function SplitSection({ section }) {
   const isPanel = Boolean(section.sideTitle && section.image);
+  const features = (section.features || []).map((feature, index) => (
+    <div className="feature feature-card" key={index} style={revealDelay(index)}>
+      {feature.icon && <img className="feature-icon" src={feature.icon} alt="" />}
+      <h3>{feature.title}</h3>
+      <p>{feature.body}</p>
+    </div>
+  ));
 
   return (
     <section className={`section split-section${isPanel ? ' with-panel' : ''}`}>
       <div className={`container split-grid${section.reverse ? ' reverse' : ''}`}>
         {isPanel ? (
-          <div className="side-card" data-reveal="right">
-            <span className="side-card-label">Need help</span>
-            <img src={section.image} alt="" />
-            <h3>{section.sideTitle}</h3>
-            <p>{section.sideBody}</p>
-            <SmartLink className="side-card-link" href="/contact">Book a callback <Arrow /></SmartLink>
-            <SmartLink className="side-card-arrow" href="/contact" aria-label="Book a callback"><Arrow /></SmartLink>
-          </div>
+          <>
+            <div className="who-header" data-reveal="up">
+              <Eyebrow>{section.eyebrow}</Eyebrow>
+              <div>
+                <Heading as="h2" text={section.title} className="section-title" />
+                {section.body && <p className="section-lead">{section.body}</p>}
+              </div>
+            </div>
+            {features}
+            <div className="side-card" data-reveal="right">
+              <span className="side-card-label">Need help</span>
+              <img src={section.image} alt="" />
+              <h3>{section.sideTitle}</h3>
+              <p>{section.sideBody}</p>
+              <SmartLink className="side-card-link" href="/contact">Book a callback <Arrow /></SmartLink>
+              <SmartLink className="side-card-arrow" href="/contact" aria-label="Book a callback"><Arrow /></SmartLink>
+            </div>
+          </>
         ) : section.image ? (
           <div className="split-media" data-reveal={section.reverse ? 'left' : 'right'}>
             <img src={section.image} alt="" />
           </div>
         ) : null}
-        <div className="split-copy" data-reveal={section.reverse ? 'right' : 'left'}>
+        {!isPanel && <div className="split-copy" data-reveal={section.reverse ? 'right' : 'left'}>
           <Eyebrow>{section.eyebrow}</Eyebrow>
           <Heading as="h2" text={section.title} className="section-title" />
           {section.body && <p className="section-lead">{section.body}</p>}
-          {(section.features || []).map((feature, index) => (
-            <div className="feature feature-card" key={index} style={revealDelay(index)}>
-              {feature.icon && <img className="feature-icon" src={feature.icon} alt="" />}
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
-            </div>
-          ))}
+          {features}
           {section.quote && (
             <blockquote>
               {section.quote}
@@ -324,7 +335,7 @@ function SplitSection({ section }) {
             </blockquote>
           )}
           {section.signature && <img className="signature" src={section.signature} alt="" />}
-        </div>
+        </div>}
       </div>
     </section>
   );
