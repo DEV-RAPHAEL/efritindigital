@@ -220,9 +220,9 @@ function Header() {
 }
 
 function HeroSection({ section }) {
-  const [firstLine = '', secondLine = ''] = String(section.title).split('|');
-  const [firstWord, ...restWords] = secondLine.split(' ');
-  const lastWords = restWords.join(' ');
+  const [firstLine = '', secondLine = '', thirdLine = ''] = String(section.title).split('|');
+  const [secondLead = '', ...secondRest] = secondLine.split(' ');
+  const secondText = secondRest.join(' ');
 
   return (
     <section className="hero" data-reveal="up">
@@ -236,24 +236,38 @@ function HeroSection({ section }) {
           <h1>
             <span>{firstLine}</span>
             <span className="hero-line-two">
-              {firstWord}{' '}
+              {secondLead}{secondText ? ` ${secondText}` : ''}
               <span className="hero-inline-avatars">
                 {(section.avatars || []).map((avatar, index) => (
                   <img key={index} src={avatar} alt="" />
                 ))}
-              </span>{' '}
-              {lastWords}
+              </span>
             </span>
+            {thirdLine && <span className="hero-line-three">{thirdLine}</span>}
           </h1>
           {section.cta && (
             <SmartLink className="btn btn-outline" href={section.cta.href}>
               {section.cta.label} <Arrow />
             </SmartLink>
           )}
-          <div className="hero-proof" data-reveal="right">
+          {section.heroImage && (
+            <div className="hero-feature" data-reveal="up">
+              <img src={section.heroImage} alt="" />
+              <div className="hero-proof hero-proof-overlay" data-reveal="right">
+                <div className="hero-proof-avatars">
+                  {(section.avatars || []).map((avatar, index) => (
+                    <img key={index} src={avatar} alt="" />
+                  ))}
+                </div>
+                <strong><AnimatedNumber value={section.stat} /></strong>
+                <small>{section.statLabel}</small>
+              </div>
+            </div>
+          )}
+          {!section.heroImage && <div className="hero-proof" data-reveal="right">
             <strong><AnimatedNumber value={section.stat} /></strong>
             <small>{section.statLabel}</small>
-          </div>
+          </div>}
         </div>
       </div>
     </section>

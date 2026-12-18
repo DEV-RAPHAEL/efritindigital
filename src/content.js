@@ -1,7 +1,7 @@
 ﻿  const img = (name) => '/assets/images/' + name;
 
   const services = [
-    { icon: img('pie-chart.svg'), title: 'Advanced Analystics', body: 'Our strategic solutions unlock opportunities and solve business problems.', tags: ['Banner Design', 'Graphic Design', 'Logo Design'], image: img('service_7-768x432.jpg'), href: '/our-services' },
+    { icon: img('pie-chart.svg'), title: 'Advanced Analytics', body: 'Our strategic solutions unlock opportunities and solve business problems.', tags: ['Banner Design', 'Graphic Design', 'Logo Design'], image: img('service_7-768x432.jpg'), href: '/our-services' },
     { icon: img('strategy.svg'), title: 'Marketing Strategy', body: 'We combine audience insights with our strategic expertise.', tags: ['Art Direction', 'Banner Design', 'Motion'], image: img('service_6-768x512.jpg'), href: '/our-services' },
     { icon: img('system.svg'), title: 'System and Software', body: 'We prototype interaction, animation and experiences to bring UI to life.', tags: ['Art Direction', 'Motion'], image: img('service_5-768x502.jpg'), href: '/our-services' },
     { icon: img('digital.svg'), title: 'Digital Strategy', body: 'Design is at the heart of everything we do, with every solution tailored to the needs of each client.', tags: ['Banner Design', 'Logo Design'], image: img('service_4-768x512.jpg'), href: '/our-services' },
@@ -11,10 +11,10 @@
   ];
 
   const projects = [
-    { title: 'UI/UX Design Platform', category: 'Advanced Analystics', image: img('project_15-1024x768.jpg'), logo: img('project_logo_2.svg'), href: '/case-studies' },
+    { title: 'UI/UX Design Platform', category: 'Advanced Analytics', image: img('project_15-1024x768.jpg'), logo: img('project_logo_2.svg'), href: '/case-studies' },
     { title: 'Social Media Campaigns', category: 'Design', image: img('project_14-1024x768.jpg'), logo: img('project_logo_1.svg'), href: '/case-studies' },
     { title: 'Content Marketing Suite', category: 'Development', image: img('project_13-1024x736.jpg'), logo: img('project_logo_3.svg'), href: '/case-studies' },
-    { title: 'SEO & Marketing Tools', category: 'Advanced Analystics', image: img('project_12-1024x731.jpg'), logo: img('project_logo_4.svg'), href: '/case-studies' },
+    { title: 'SEO & Marketing Tools', category: 'Advanced Analytics', image: img('project_12-1024x731.jpg'), logo: img('project_logo_4.svg'), href: '/case-studies' },
     { title: 'Creative Branding Agency', category: 'Marketing Strategy', image: img('project_11-1024x683.jpg'), logo: img('project_logo_6.svg'), href: '/case-studies' },
     { title: 'Video Production Hub', category: 'Technology', image: img('project_10-1024x680.jpg'), logo: img('project_logo_5.svg'), href: '/case-studies' },
     { title: 'Mobile Coin View', category: 'Technology', image: img('project_9-1024x683.jpg'), logo: img('project_logo_7.svg'), href: '/case-studies' },
@@ -35,10 +35,10 @@
   ];
 
   const team = [
-    { name: 'Marvin Jones', role: 'Ceo - Founder', phone: '(308) 555-0121', image: img('team-1.jpg'), bio: 'Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis enim velit mollit.' },
+    { name: 'Marvin Jones', role: 'CEO - Founder', phone: '(308) 555-0121', image: img('team-1.jpg'), bio: 'Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis enim velit mollit.' },
     { name: 'Arlene Bell', role: 'Chief Marketing', phone: '(308) 555-0121', image: img('team-2.jpg'), bio: 'Nulla Lorem mollit cupidatat irure. Laborum magna nulla duis ullamco cillum dolor. Voluptate exercitation incididunt.' },
-    { name: 'Guy Hawkins', role: 'Excutive Admin', phone: '(308) 555-0121', image: img('team-3.jpg'), bio: 'Laborum magna nulla duis ullamco cillum dolor. Voluptate exercitation incididunt aliquip deserunt reprehenderit.' },
-    { name: 'Cody Fisher', role: 'Offiice Manager', phone: '(308) 555-0121', image: img('team-4.jpg'), bio: 'Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis enim velit.' }
+    { name: 'Guy Hawkins', role: 'Executive Admin', phone: '(308) 555-0121', image: img('team-3.jpg'), bio: 'Laborum magna nulla duis ullamco cillum dolor. Voluptate exercitation incididunt aliquip deserunt reprehenderit.' },
+    { name: 'Cody Fisher', role: 'Office Manager', phone: '(308) 555-0121', image: img('team-4.jpg'), bio: 'Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis enim velit.' }
   ];
 
   const testimonials = [
@@ -84,7 +84,7 @@
       { label: 'Contact', href: '/contact' }
     ],
     address: '2972 Westheimer Rd. Santa Ana, Illinois 85486',
-    email: 'hello@diteck.com',
+    email: 'support@example.com',
     phone: '+ (406) 555-0120',
     copyright: '© 2025 Diteck. All Rights Reserved.'
   };
@@ -97,13 +97,14 @@
       sections: [
         {
           type: 'hero',
-          title: 'Finest solutions for|all challenges',
-          decor: img('h1_img-deco.jpg'),
+          title: 'Finest solution|For All|Challenges',
+          decor: img('h1_deco-2.png'),
+          heroImage: img('service_7-768x432.jpg'),
           cta: { label: 'Get in touch', href: '/contact' },
           avatars: [img('h1_customer-1.jpg'), img('h1_customer-2.jpg'), img('h1_customer-3.jpg')],
           stat: '17M+',
           statLabel: 'satisfied customers',
-          shapes: [img('vector-gradient.png'), img('vector-gradient-2.png'), img('h1_deco-1.png')]
+          shapes: [img('h1_deco-2.png')]
         },
         {
           type: 'split',
@@ -132,7 +133,7 @@
           eyebrow: 'Why choose us',
           title: 'Results that we successfully deliver',
           image: img('h1_img-2.jpg'),
-          images: [img('about-img1.jpg')],
+          images: [img('h1_img-deco.jpg')],
           items: [
             { value: '475+', label: 'projects completed', body: 'Over 400 successful projects delivered to our clients worldwide.' },
             { value: '98%', label: 'satisfied customers', body: 'A 98% satisfaction rate across all our consulting services.' },
@@ -148,13 +149,6 @@
           cta: { label: 'view all works', href: '/case-studies' }
         },
         {
-          type: 'team',
-          eyebrow: 'Our expert crew',
-          title: 'Meet the leadership team',
-          body: 'We are all passionate and committed to deliver high quality services to our clients.',
-          items: team
-        },
-        {
           type: 'testimonials',
           eyebrow: 'testimonials',
           title: 'Hear from customer',
@@ -167,8 +161,7 @@
           title: 'Latest news and industry insights',
           items: posts.slice(0, 4),
           cta: { label: 'view all news', href: '/news' }
-        },
-        cta
+        }
       ]
     },
 
