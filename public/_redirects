@@ -1,1 +1,3 @@
+/admin https://efritindigital.sanity.studio/ 302!
+/admin/* https://efritindigital.sanity.studio/:splat 302!
 /* /index.html 200
