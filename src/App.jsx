@@ -184,6 +184,7 @@ function ScrollProgress() {
 function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [submenuLockedClosed, setSubmenuLockedClosed] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -195,6 +196,9 @@ function Header() {
 
   useEffect(() => {
     setOpen(false);
+    if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.main-nav')) {
+      document.activeElement.blur();
+    }
   }, [location.pathname]);
 
   return (
@@ -217,14 +221,19 @@ function Header() {
             {SITE.nav.map((item, index) => (
               <li
                 key={item.label}
-                className={`nav-item${item.children ? ' has-submenu' : ''}${index ? ' with-dot' : ''}`}
+                className={`nav-item${item.children ? ' has-submenu' : ''}${submenuLockedClosed && item.children ? ' submenu-closed' : ''}${index ? ' with-dot' : ''}`}
+                onMouseLeave={item.children ? () => setSubmenuLockedClosed(false) : undefined}
               >
                 {index > 0 && <span className="nav-dot" aria-hidden="true">•</span>}
                 <NavLink
                   to={item.href}
                   end={item.href === '/'}
                   className={({ isActive }) => (isActive ? 'active' : undefined)}
-                  onClick={() => setOpen(false)}
+                  onClick={(event) => {
+                    setOpen(false);
+                    if (item.children) setSubmenuLockedClosed(true);
+                    event.currentTarget.blur();
+                  }}
                 >
                   {item.label}
                 </NavLink>
@@ -235,7 +244,11 @@ function Header() {
                         <NavLink
                           to={child.href}
                           className={({ isActive }) => (isActive ? 'active' : undefined)}
-                          onClick={() => setOpen(false)}
+                          onClick={(event) => {
+                            setOpen(false);
+                            setSubmenuLockedClosed(true);
+                            event.currentTarget.blur();
+                          }}
                         >
                           {child.label}
                         </NavLink>
