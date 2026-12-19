@@ -529,10 +529,10 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
 }
 
 /* Services page, matched to reference/services */
-.service-page-hero { position: relative; min-height: 480px; align-items: stretch; padding: 32px 0; background-position: center 48%; }
-.service-page-hero .container { position: relative; display: flex; align-items: center; }
-.service-page-hero .breadcrumb { position: absolute; top: 0; left: 0; }
-.service-page-hero h1 { margin: 0; font-size: clamp(58px, 6vw, 82px); font-weight: 500; }
+.service-page-hero { position: relative; min-height: 460px; align-items: center; padding: 144px 0 76px; background-position: center 48%; }
+.service-page-hero .container { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.service-page-hero .breadcrumb { position: static; margin-bottom: 18px; }
+.service-page-hero h1 { margin: 0; max-width: 780px; font-size: clamp(46px, 5.5vw, 78px); font-weight: 500; }
 .services-showcase { background: linear-gradient(135deg, #f4f3f8, #f6f4f9 62%, #f1f0f6); }
 .services-showcase-heading { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 34px; }
 .services-showcase-heading .eyebrow { position: absolute; left: 5%; top: 18px; margin: 0; padding: 3px 9px; border-color: #d9d7f8; border-radius: 4px; color: var(--primary); background: transparent; font-size: 9px; }
@@ -574,9 +574,9 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
   .service-why-content { grid-template-columns: 1fr 1.1fr; gap: 20px; }
 }
 @media (max-width: 560px) {
-  .service-page-hero { min-height: 390px; margin: 8px 8px 0; padding: 28px 0; border-radius: 20px; }
-  .service-page-hero .container { align-items: flex-end; padding-bottom: 28px; }
-  .service-page-hero h1 { font-size: 52px; }
+  .service-page-hero { min-height: 360px; margin: 8px 8px 0; padding: 112px 0 36px; border-radius: 20px; }
+  .service-page-hero .container { align-items: flex-start; justify-content: flex-end; padding-bottom: 0; }
+  .service-page-hero h1 { font-size: 42px; }
   .services-showcase-heading { align-items: flex-start; }
   .services-showcase-heading .eyebrow { position: static; margin-bottom: 14px; }
   .services-showcase-heading .section-title { text-align: left; }
@@ -596,7 +596,7 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
 }
 
 /* Site-wide motion and scroll feedback */
-.scroll-progress { position: fixed; z-index: 70; inset: 0 auto auto 0; width: 100%; height: 3px; pointer-events: none; background: linear-gradient(90deg, #8e73f4, #5c72ee, #65d8d0); transform: scaleX(var(--scroll-progress, 0)); transform-origin: left center; }
+.scroll-progress { position: fixed; z-index: 70; inset: 0 auto auto 0; width: 100%; height: 3px; pointer-events: none; background: linear-gradient(90deg, #f15b2a, #ff8a5c, #d94b1b); transform: scaleX(var(--scroll-progress, 0)); transform-origin: left center; }
 .route-page { animation: routeEnter .75s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes routeEnter { from { opacity: 0; transform: translateY(16px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
 [data-reveal] { transition: opacity .85s cubic-bezier(.16, 1, .3, 1), transform .85s cubic-bezier(.16, 1, .3, 1); }
@@ -612,7 +612,7 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
   .service-card:hover .service-card-image { transform: scale(1.045); }
   .service-card-link:hover > span { transform: translateX(4px) rotate(-8deg); }
   .service-why-item button:hover { padding-left: 5px; color: var(--ink); }
-  .btn:hover { box-shadow: 0 12px 26px rgba(99, 110, 223, .25); }
+  .btn:hover { box-shadow: 0 12px 26px rgba(241, 91, 42, .25); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -626,7 +626,7 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
 }
 
 /* Service inner pages */
-.feature-card-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.feature-card-link { grid-column: 2; display: inline-flex; align-items: center; justify-self: start; gap: 8px; margin-top: 14px; color: var(--ink); font-size: 14px; font-weight: 600; }
 .split-section.with-panel .feature-card-link { margin-top: auto; padding-top: 18px; }
 .feature-card-link span { color: var(--primary); transition: transform .25s ease; }
 .feature-card-link:hover { color: var(--primary-dark); }
