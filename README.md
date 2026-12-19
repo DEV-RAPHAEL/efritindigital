@@ -4,7 +4,7 @@ Vite + React clone of the Diteck demo homepage and top-level pages. Build locall
 
 ## Pages
 
-`/`, `/about-us`, `/our-services`, `/our-services/web-design-development`, `/our-services/digital-marketing`, `/our-services/data-analysis`, `/case-studies`, `/news`, `/contact`. Clean URLs are handled by `public/.htaccess`, which Vite copies into `dist/`. If you install in a subfolder instead of the domain root, adjust `RewriteBase` in `dist/.htaccess` and the asset paths.
+`/`, `/about-us`, `/our-services`, `/our-services/:slug`, `/case-studies`, `/case-studies/:slug`, `/news`, `/news/:slug`, `/contact`. Clean URLs are handled by `public/_redirects` (Netlify) and `public/.htaccess` (Apache/cPanel), which Vite copies into `dist/`. If you install in a subfolder instead of the domain root, adjust `RewriteBase` in `dist/.htaccess` and the asset paths.
 
 ## Run locally
 
@@ -25,12 +25,19 @@ Upload the contents of `dist/` to `public_html` (or the target folder) with File
 
 ## Connect Sanity
 
-1. Copy `sanity/schemaTypes.js` into your Studio's `schemaTypes` folder and register `routePage` and `sectionTypes` in `sanity.config.ts`.
-2. Create `routePage` documents with these slugs: `home`, `about-us`, `our-services`, `web-design-development`, `digital-marketing`, `data-analysis`, `case-studies-01`, `blog`, `contact`. Use `src/content.js` as the field/section reference. A section's `type` selects its renderer; titles can use `|` for line breaks.
+1. Copy `sanity/schemaTypes.js` into your Studio's `schemaTypes` folder and pass `schemaTypes` to `schema.types` in `sanity.config.ts`.
+2. This registers 7 editable document collections in Sanity Studio:
+   - `siteSettings`: Logo, brand tagline, navigation, footer links/CTA, address, email, phone, socials, and optional form endpoints.
+   - `service`: Create/edit services (drives Home, `/our-services`, header dropdown, and `/our-services/:slug` inner pages automatically).
+   - `post`: Create/edit blog posts with rich Portable Text body (drives `/news` and `/news/:slug`).
+   - `project`: Create/edit case studies (drives Home, `/case-studies`, and `/case-studies/:slug`).
+   - `faqItem`: Manage FAQs shown on Home.
+   - `testimonial`: Manage client testimonials.
+   - `routePage`: Page-level copy/sections for `home`, `about-us`, `our-services`, `case-studies-01`, `blog`, and `contact`.
 3. Put your project id and dataset in `src/config.js`, then rebuild. Leave `projectId` empty to keep the bundled demo content.
 4. In Sanity Manage → API → CORS Origins, add your live domain (and `http://localhost:5173` for local testing). The browser reads the public query endpoint; no token is needed for public content.
 
-The site starts with bundled content and silently keeps it if the Sanity fetch fails. Navigation, footer and contact details are code-level in `src/content.js`, not Sanity-managed.
+The site starts with bundled content from `src/content.js` and silently keeps it for any unconfigured or failed Sanity query.
 
 ## Notes
 

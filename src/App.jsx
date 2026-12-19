@@ -1,64 +1,44 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { SANITY } from './config.js';
-import { PAGES, SITE } from './content.js';
+import { FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from './content.js';
+import {
+  SITE_DATA_QUERY,
+  buildRoutePageQuery,
+  buildServicePageData,
+  fetchSanityQuery,
+  normalizePage,
+  normalizePost,
+  normalizeProject,
+  normalizeService,
+  normalizeSiteSettings
+} from './sanity.js';
 
 const ROUTES = [
   { path: '/', key: 'home', slug: 'home' },
   { path: '/about-us', key: 'about', slug: 'about-us' },
   { path: '/our-services', key: 'services', slug: 'our-services' },
-  { path: '/our-services/web-design-development', key: 'serviceWebDesign', slug: 'web-design-development' },
-  { path: '/our-services/digital-marketing', key: 'serviceDigitalMarketing', slug: 'digital-marketing' },
-  { path: '/our-services/data-analysis', key: 'serviceDataAnalysis', slug: 'data-analysis' },
   { path: '/case-studies', key: 'cases', slug: 'case-studies-01' },
   { path: '/news', key: 'news', slug: 'blog' },
   { path: '/contact', key: 'contact', slug: 'contact' }
 ];
 
-function compact(object = {}) {
-  return Object.fromEntries(Object.entries(object).filter(([, value]) => value != null));
-}
+const INITIAL_SERVICES = SERVICES.map(normalizeService);
+const INITIAL_POSTS = POSTS.map(normalizePost);
+const INITIAL_PROJECTS = PROJECTS.map(normalizeProject);
+const INITIAL_SITE = normalizeSiteSettings(null, SITE, INITIAL_SERVICES);
 
-function normalizeCta(cta) {
-  if (!cta || typeof cta !== 'object') return null;
-  return { label: cta.label || '', href: cta.href || '#' };
-}
+const SiteContext = createContext({
+  site: INITIAL_SITE,
+  services: INITIAL_SERVICES,
+  posts: INITIAL_POSTS,
+  projects: INITIAL_PROJECTS,
+  faqs: FAQS,
+  testimonials: TESTIMONIALS
+});
 
-function normalizeItem(item = {}) {
-  const clean = compact(item);
-  const imageKeys = { imageUrl: 'image', iconUrl: 'icon', logoUrl: 'logo' };
-  Object.entries(imageKeys).forEach(([from, to]) => {
-    if (clean[from]) clean[to] = clean[from];
-  });
-  const cta = normalizeCta(clean.cta);
-  if (cta) clean.cta = cta;
-  return clean;
-}
-
-function normalizeSection(section = {}) {
-  const clean = compact(section);
-  const imageKeys = { imageUrl: 'image', decorUrl: 'decor', signatureUrl: 'signature' };
-  Object.entries(imageKeys).forEach(([from, to]) => {
-    if (clean[from]) clean[to] = clean[from];
-  });
-  if (clean.imageUrls?.length) clean.images = clean.imageUrls;
-  if (clean.items) clean.items = clean.items.map(normalizeItem);
-  if (clean.features) clean.features = clean.features.map(normalizeItem);
-  if (clean.sidebar?.popular) {
-    clean.sidebar = { ...clean.sidebar, popular: clean.sidebar.popular.map(normalizeItem) };
-  }
-  const cta = normalizeCta(clean.cta);
-  if (cta) clean.cta = cta;
-  return clean;
-}
-
-function normalizePage(result, fallback) {
-  const clean = compact(result);
-  const sections = (clean.sections?.length ? clean.sections : fallback.sections || []).map((section, index) => {
-    const base = fallback.sections?.[index] || {};
-    return { ...base, ...normalizeSection(section) };
-  });
-  return { ...fallback, ...clean, sections };
+function useSiteData() {
+  return useContext(SiteContext);
 }
 
 function SmartLink({ href = '#', children, ...rest }) {
@@ -95,6 +75,15 @@ function scrollToTop() {
     top: 0,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
   });
+}
+
+function usePageMeta(title, description) {
+  const { site } = useSiteData();
+  useEffect(() => {
+    document.title = title || site.defaultTitle || site.brand;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', description || site.defaultDescription || '');
+  }, [title, description, site.defaultTitle, site.defaultDescription, site.brand]);
 }
 
 function AnimatedNumber({ value }) {
@@ -135,7 +124,7 @@ function AnimatedNumber({ value }) {
   return <span ref={ref}>{display}</span>;
 }
 
-function useReveal(page) {
+function useReveal(dependency) {
   useEffect(() => {
     const nodes = document.querySelectorAll('[data-reveal]');
     if (!('IntersectionObserver' in window)) {
@@ -152,7 +141,7 @@ function useReveal(page) {
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [page]);
+  }, [dependency]);
 }
 
 function ScrollProgress() {
@@ -182,6 +171,7 @@ function ScrollProgress() {
 }
 
 function Header() {
+  const { site } = useSiteData();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [submenuLockedClosed, setSubmenuLockedClosed] = useState(false);
@@ -201,11 +191,13 @@ function Header() {
     }
   }, [location.pathname]);
 
+  const headerCta = site.headerCta || { label: 'Get In Touch', href: '/contact' };
+
   return (
     <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
       <div className="container nav-wrap">
-        <Link to="/" className="brand" aria-label={`${SITE.brand} home`}>
-          <img src={SITE.logo} alt={SITE.brand} />
+        <Link to="/" className="brand" aria-label={`${site.brand} home`}>
+          <img src={site.logo} alt={site.brand} />
         </Link>
         <button
           className="menu-toggle"
@@ -218,11 +210,11 @@ function Header() {
         </button>
         <nav className={`main-nav${open ? ' open' : ''}`} aria-label="Main navigation">
           <ul>
-            {SITE.nav.map((item, index) => (
+            {(site.nav || []).map((item, index) => (
               <li
                 key={item.label}
-                className={`nav-item${item.children ? ' has-submenu' : ''}${submenuLockedClosed && item.children ? ' submenu-closed' : ''}${index ? ' with-dot' : ''}`}
-                onMouseLeave={item.children ? () => setSubmenuLockedClosed(false) : undefined}
+                className={`nav-item${item.children?.length ? ' has-submenu' : ''}${submenuLockedClosed && item.children?.length ? ' submenu-closed' : ''}${index ? ' with-dot' : ''}`}
+                onMouseLeave={item.children?.length ? () => setSubmenuLockedClosed(false) : undefined}
               >
                 {index > 0 && <span className="nav-dot" aria-hidden="true">•</span>}
                 <NavLink
@@ -231,13 +223,13 @@ function Header() {
                   className={({ isActive }) => (isActive ? 'active' : undefined)}
                   onClick={(event) => {
                     setOpen(false);
-                    if (item.children) setSubmenuLockedClosed(true);
+                    if (item.children?.length) setSubmenuLockedClosed(true);
                     event.currentTarget.blur();
                   }}
                 >
                   {item.label}
                 </NavLink>
-                {item.children && (
+                {item.children?.length > 0 && (
                   <ul className="submenu">
                     {item.children.map((child) => (
                       <li key={child.label}>
@@ -260,8 +252,8 @@ function Header() {
             ))}
           </ul>
         </nav>
-        <SmartLink href="/contact" className="btn btn-small header-cta">
-          Get In Touch <Arrow />
+        <SmartLink href={headerCta.href || '/contact'} className="btn btn-small header-cta">
+          {headerCta.label || 'Get In Touch'} <Arrow />
         </SmartLink>
       </div>
     </header>
@@ -272,6 +264,7 @@ function HeroSection({ section }) {
   const [firstLine = '', secondLine = '', thirdLine = ''] = String(section.title).split('|');
   const [secondLead = '', ...secondRest] = secondLine.split(' ');
   const secondText = secondRest.join(' ');
+  const heroMedia = section.heroImage || section.image;
 
   return (
     <section className="hero" data-reveal="up">
@@ -301,24 +294,28 @@ function HeroSection({ section }) {
               {section.cta.label} <Arrow />
             </SmartLink>
           )}
-          {section.heroImage && (
+          {heroMedia && (
             <div className="hero-feature" data-reveal="up">
-              <img src={section.heroImage} alt="" />
-              {(section.stat || section.avatars?.length) && <div className="hero-proof hero-proof-overlay" data-reveal="right">
-                <div className="hero-proof-avatars">
-                  {(section.avatars || []).map((avatar, index) => (
-                    <img key={index} src={avatar} alt="" />
-                  ))}
+              <img src={heroMedia} alt="" />
+              {(section.stat || section.avatars?.length) && (
+                <div className="hero-proof hero-proof-overlay" data-reveal="right">
+                  <div className="hero-proof-avatars">
+                    {(section.avatars || []).map((avatar, index) => (
+                      <img key={index} src={avatar} alt="" />
+                    ))}
+                  </div>
+                  <strong><AnimatedNumber value={section.stat} /></strong>
+                  <small>{section.statLabel}</small>
                 </div>
-                <strong><AnimatedNumber value={section.stat} /></strong>
-                <small>{section.statLabel}</small>
-              </div>}
+              )}
             </div>
           )}
-          {!section.heroImage && section.stat && <div className="hero-proof" data-reveal="right">
-            <strong><AnimatedNumber value={section.stat} /></strong>
-            <small>{section.statLabel}</small>
-          </div>}
+          {!heroMedia && section.stat && (
+            <div className="hero-proof" data-reveal="right">
+              <strong><AnimatedNumber value={section.stat} /></strong>
+              <small>{section.statLabel}</small>
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -326,10 +323,11 @@ function HeroSection({ section }) {
 }
 
 function PageHeroSection({ section }) {
+  const heroBg = section.heroImage || section.image;
   return (
     <section
-      className={`page-hero${section.heroImage ? ' page-hero-image' : ''}${section.variant === 'services' ? ' service-page-hero' : ''}`}
-      style={section.heroImage ? { backgroundImage: `linear-gradient(90deg, rgba(15, 17, 24, .78), rgba(15, 17, 24, .42)), url("${section.heroImage}")` } : undefined}
+      className={`page-hero${heroBg ? ' page-hero-image' : ''}${section.variant === 'services' ? ' service-page-hero' : ''}`}
+      style={heroBg ? { backgroundImage: `linear-gradient(90deg, rgba(15, 17, 24, .78), rgba(15, 17, 24, .42)), url("${heroBg}")` } : undefined}
       data-reveal="up"
     >
       <div className="container">
@@ -417,26 +415,31 @@ function SplitSection({ section }) {
             <img src={section.image} alt="" />
           </div>
         ) : null}
-        {!isPanel && <div className="split-copy" data-reveal={section.reverse ? 'right' : 'left'}>
-          <Eyebrow>{section.eyebrow}</Eyebrow>
-          <Heading as="h2" text={section.title} className="section-title" />
-          {section.body && <p className="section-lead">{section.body}</p>}
-          {features}
-          {section.quote && (
-            <blockquote>
-              {section.quote}
-              {section.quoteBy && <cite>{section.quoteBy}</cite>}
-            </blockquote>
-          )}
-          {section.signature && <img className="signature" src={section.signature} alt="" />}
-        </div>}
+        {!isPanel && (
+          <div className="split-copy" data-reveal={section.reverse ? 'right' : 'left'}>
+            <Eyebrow>{section.eyebrow}</Eyebrow>
+            <Heading as="h2" text={section.title} className="section-title" />
+            {section.body && <p className="section-lead">{section.body}</p>}
+            {features}
+            {section.quote && (
+              <blockquote>
+                {section.quote}
+                {section.quoteBy && <cite>{section.quoteBy}</cite>}
+              </blockquote>
+            )}
+            {section.signature && <img className="signature" src={section.signature} alt="" />}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
 function ServicesSection({ section }) {
+  const { services } = useSiteData();
   const [open, setOpen] = useState(0);
+  const items = section.items?.length ? section.items : services;
+
   if (section.variant === 'grid') {
     return (
       <section className="section services-showcase">
@@ -447,7 +450,7 @@ function ServicesSection({ section }) {
             {section.body && <p className="section-lead">{section.body}</p>}
           </div>
           <div className="services-card-grid">
-            {(section.items || []).map((item, index) => (
+            {items.map((item, index) => (
               <article className={`service-card${index === 2 ? ' service-card-wide' : ''}`} key={item.title} data-reveal="up" style={revealDelay(index)}>
                 <div className="service-card-copy">
                   {item.icon && <img className="service-card-icon" src={item.icon} alt="" />}
@@ -465,7 +468,7 @@ function ServicesSection({ section }) {
       </section>
     );
   }
-  const items = section.items || [];
+
   const image = section.image || items[0]?.image;
 
   return (
@@ -515,6 +518,97 @@ function ServicesSection({ section }) {
   );
 }
 
+function ServiceDetailSection({ section }) {
+  const { site, services } = useSiteData();
+  const deliverables = section.features || [];
+  const outcomes = section.tags || [];
+  const serviceLinks = section.items?.length ? section.items : services.map(({ title, href }) => ({ title, href }));
+
+  return (
+    <section className="section service-detail">
+      <div className="container service-detail-layout">
+        <div className="service-detail-main" data-reveal="up">
+          <Eyebrow>{section.eyebrow}</Eyebrow>
+          <Heading as="h2" text={section.title} className="section-title" />
+          {section.body && <p className="service-detail-lead">{section.body}</p>}
+          {section.extendedBody && <p className="service-detail-body">{section.extendedBody}</p>}
+
+          {section.image && (
+            <div className="service-detail-media">
+              <img src={section.image} alt={section.imageAlt || section.title} />
+            </div>
+          )}
+
+          {deliverables.length > 0 && (
+            <div className="service-detail-block">
+              <h3>{section.deliverablesTitle || 'What is included'}</h3>
+              <div className="service-deliverables-grid">
+                {deliverables.map((item, index) => (
+                  <article className="service-deliverable-card" key={item.title || index} style={revealDelay(index)}>
+                    <div className="service-deliverable-head">
+                      {item.icon && <img className="service-deliverable-icon" src={item.icon} alt="" />}
+                      <span className="service-deliverable-num">{item.meta || String(index + 1).padStart(2, '0')}</span>
+                    </div>
+                    <h4>{item.title}</h4>
+                    <p>{item.body}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {outcomes.length > 0 && (
+            <div className="service-detail-block">
+              <h3>{section.outcomesTitle || 'How this helps your business'}</h3>
+              <ul className="service-outcomes-list">
+                {outcomes.map((outcome) => (
+                  <li key={outcome}>
+                    <span className="service-outcome-check" aria-hidden="true">✓</span>
+                    <span>{outcome}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <aside className="service-detail-sidebar" data-reveal="right">
+          {serviceLinks.length > 0 && (
+            <div className="service-sidebar-card">
+              <h3>Our services</h3>
+              <nav className="service-sidebar-nav" aria-label="Services navigation">
+                {serviceLinks.map((item) => (
+                  <NavLink
+                    key={item.href}
+                    to={item.href}
+                    className={({ isActive }) => `service-sidebar-link${isActive ? ' active' : ''}`}
+                  >
+                    <span>{item.title}</span>
+                    <Arrow />
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+          )}
+
+          <div className="service-sidebar-cta">
+            <span className="service-sidebar-badge">Need help?</span>
+            <h3>{section.sideTitle || 'Let’s discuss your project'}</h3>
+            <p>{section.sideBody || 'Tell us about your goals and we will recommend a clear, practical way forward.'}</p>
+            <SmartLink className="btn" href={section.cta?.href || '/contact'}>
+              {section.cta?.label || 'Request a consultation'} <Arrow />
+            </SmartLink>
+            <div className="service-sidebar-contact">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
 function StatsSection({ section }) {
   const featureImage = section.images?.[0] || section.image;
 
@@ -550,6 +644,9 @@ function StatsSection({ section }) {
 }
 
 function ProjectsSection({ section }) {
+  const { projects } = useSiteData();
+  const items = section.items?.length ? section.items : projects;
+
   return (
     <section className="section">
       <div className="container">
@@ -557,15 +654,15 @@ function ProjectsSection({ section }) {
         <Heading as="h2" text={section.title} className="section-title" />
         {section.body && <p className="section-lead">{section.body}</p>}
         <div className="project-grid">
-          {(section.items || []).map((project, index) => (
-            <article className={`project-card tone-${index % 4}`} key={index} data-reveal="scale" style={revealDelay(index)}>
-              <SmartLink href={project.href || '#/case-studies'}>
-                <img src={project.image} alt="" />
+          {items.map((project, index) => (
+            <article className={`project-card tone-${index % 4}`} key={project.slug || index} data-reveal="scale" style={revealDelay(index)}>
+              <SmartLink href={project.href || '/case-studies'}>
+                <img src={project.image} alt={project.title} />
               </SmartLink>
               {project.logo && <img className="project-logo" src={project.logo} alt="" />}
               <div className="project-meta">
                 <span>{project.category}</span>
-                <h3>{project.title}</h3>
+                <h3><SmartLink href={project.href || '/case-studies'}>{project.title}</SmartLink></h3>
               </div>
             </article>
           ))}
@@ -606,15 +703,17 @@ function TeamSection({ section }) {
 }
 
 function TestimonialsSection({ section }) {
+  const { testimonials } = useSiteData();
+  const items = section.items?.length ? section.items : testimonials;
   return (
     <section className="section testimonials">
-      <TestimonialsContent section={section} />
+      <TestimonialsContent section={{ ...section, items }} />
     </section>
   );
 }
 
 function TestimonialsContent({ section }) {
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(0);
   const items = section.items || [];
   const item = items[active] || items[0] || {};
   if (!items.length) return null;
@@ -648,22 +747,42 @@ function TestimonialsContent({ section }) {
 }
 
 function PostsSection({ section }) {
-  const items = section.items || [];
-  const [featured, ...rest] = items;
-  const href = (post) => post.href || '#/news';
+  const { posts } = useSiteData();
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const allItems = section.items?.length ? section.items : posts;
+
+  const categories = useMemo(() => {
+    if (section.sidebar?.categories?.length) return section.sidebar.categories;
+    const unique = Array.from(new Set(allItems.map((post) => post.category).filter(Boolean)));
+    return ['All', ...unique];
+  }, [allItems, section.sidebar]);
+
+  const filteredItems = selectedCategory === 'All'
+    ? allItems
+    : allItems.filter((post) => post.category === selectedCategory);
+
+  const [featured, ...rest] = filteredItems;
+  const href = (post) => post.href || '/news';
   const meta = (post) => (
     <div className="post-meta">
       <span>{post.category}</span>
       <span>{post.date}</span>
+      {post.readTime && <span>{post.readTime}</span>}
     </div>
   );
 
-  const cards = items.map((post, index) => (
-    <article className="post-card" key={index} data-reveal="up" style={revealDelay(index)}>
-      <SmartLink href={href(post)}><img src={post.image} alt="" /></SmartLink>
+  const popular = section.sidebar?.popular?.length ? section.sidebar.popular : allItems.slice(0, 3);
+  const tags = section.sidebar?.tags?.length
+    ? section.sidebar.tags
+    : Array.from(new Set(allItems.flatMap((post) => post.tags || [])));
+
+  const cards = filteredItems.map((post, index) => (
+    <article className="post-card" key={post.slug || index} data-reveal="up" style={revealDelay(index)}>
+      <SmartLink href={href(post)}><img src={post.image} alt={post.title} /></SmartLink>
       <div className="post-body">
         {meta(post)}
         <h3><SmartLink href={href(post)}>{post.title}</SmartLink></h3>
+        {(post.excerpt || typeof post.body === 'string') && <p>{post.excerpt || post.body}</p>}
       </div>
     </article>
   ));
@@ -674,13 +793,27 @@ function PostsSection({ section }) {
         <Eyebrow>{section.eyebrow}</Eyebrow>
         <Heading as="h2" text={section.title} className="section-title" />
         {section.body && <p className="section-lead">{section.body}</p>}
+        {categories.length > 1 && (
+          <div className="post-filters" role="tablist" aria-label="Filter articles by category">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`post-filter-btn${selectedCategory === category ? ' active' : ''}`}
+                onClick={() => setSelectedCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
         {!section.sidebar && featured && (
           <article className="post-featured" data-reveal="up">
-            <SmartLink href={href(featured)}><img src={featured.image} alt="" /></SmartLink>
+            <SmartLink href={href(featured)}><img src={featured.image} alt={featured.title} /></SmartLink>
             <div className="post-featured-body">
               {meta(featured)}
               <h2><SmartLink href={href(featured)}>{featured.title}</SmartLink></h2>
-              {featured.body && <p>{featured.body}</p>}
+              {(featured.excerpt || typeof featured.body === 'string') && <p>{featured.excerpt || featured.body}</p>}
             </div>
           </article>
         )}
@@ -691,8 +824,8 @@ function PostsSection({ section }) {
               <aside className="blog-sidebar">
                 <h3>Popular posts</h3>
                 <ul>
-                  {(section.sidebar.popular || []).map((post, index) => (
-                    <li key={index}>
+                  {popular.map((post, index) => (
+                    <li key={post.slug || index}>
                       <img src={post.image} alt="" />
                       <div>
                         <SmartLink href={href(post)}>{post.title}</SmartLink>
@@ -701,25 +834,37 @@ function PostsSection({ section }) {
                     </li>
                   ))}
                 </ul>
-                {(section.sidebar.categories || []).length > 0 && (
+                {categories.length > 0 && (
                   <>
                     <h3>Categories</h3>
-                    <ul>{section.sidebar.categories.map((category) => <li key={category}>{category}</li>)}</ul>
+                    <ul className="blog-category-list">
+                      {categories.map((category) => (
+                        <li key={category}>
+                          <button
+                            type="button"
+                            className={`blog-category-btn${selectedCategory === category ? ' active' : ''}`}
+                            onClick={() => setSelectedCategory(category)}
+                          >
+                            {category}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </>
                 )}
-                {(section.sidebar.tags || []).length > 0 && (
+                {tags.length > 0 && (
                   <>
-                    <h3>Tags</h3>
+                    <h3>Topics</h3>
                     <div className="tags">
-                      {section.sidebar.tags.map((tag) => <SmartLink key={tag} href="/news">{tag}</SmartLink>)}
+                      {tags.map((tag) => <span key={tag}>{tag}</span>)}
                     </div>
                   </>
                 )}
               </aside>
             </>
           ) : rest.map((post, index) => (
-            <article className="post-row" key={index} data-reveal="up" style={revealDelay(index)}>
-              <SmartLink href={href(post)}><img src={post.image} alt="" /></SmartLink>
+            <article className="post-row" key={post.slug || index} data-reveal="up" style={revealDelay(index)}>
+              <SmartLink href={href(post)}><img src={post.image} alt={post.title} /></SmartLink>
               <div className="post-row-body">
                 {meta(post)}
                 <h3><SmartLink href={href(post)}>{post.title}</SmartLink></h3>
@@ -853,7 +998,10 @@ function FeaturesSection({ section }) {
 }
 
 function FAQSection({ section }) {
+  const { faqs } = useSiteData();
   const [active, setActive] = useState(0);
+  const items = section.items?.length ? section.items : faqs;
+
   return (
     <section className="section faq-section">
       <div className="container faq-layout">
@@ -862,7 +1010,7 @@ function FAQSection({ section }) {
           <Heading as="h2" text={section.title} className="section-title" />
         </div>
         <div className="faq-list">
-          {(section.items || []).map((item, index) => (
+          {items.map((item, index) => (
             <article className={`faq-item${active === index ? ' active' : ''}`} key={item.title}>
               <button type="button" aria-expanded={active === index} onClick={() => setActive(active === index ? -1 : index)}>
                 <span>{item.title}</span><span className="faq-toggle" aria-hidden="true">{active === index ? '−' : '+'}</span>
@@ -939,40 +1087,71 @@ function OfficesSection({ section }) {
 }
 
 function ContactFormSection() {
+  const { site } = useSiteData();
   const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
   return (
     <section className="section">
       <div className="container contact-form-wrap">
-        <form className="contact-form" data-reveal="left" onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          const subject = encodeURIComponent(`Project enquiry from ${data.get('name')}`);
-          const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`);
-          window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
-          setNote('Your email app will open with your project enquiry.');
-        }}>
+        <form
+          className="contact-form"
+          data-reveal="left"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const data = new FormData(form);
+            if (site.contactFormEndpoint) {
+              setSubmitting(true);
+              try {
+                const res = await fetch(site.contactFormEndpoint, {
+                  method: 'POST',
+                  headers: { Accept: 'application/json' },
+                  body: data
+                });
+                if (!res.ok) throw new Error('Form submission failed');
+                form.reset();
+                setNote('Thank you — your message has been sent.');
+              } catch {
+                setNote(`Could not submit online. Please email ${site.email} directly.`);
+              } finally {
+                setSubmitting(false);
+              }
+              return;
+            }
+            const subject = encodeURIComponent(`Project enquiry from ${data.get('name')}`);
+            const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`);
+            window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+            setNote('Your email app will open with your project enquiry.');
+          }}
+        >
           <h2>Tell us about your project</h2>
           <label>Your name<input name="name" autoComplete="name" required /></label>
           <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
           <label>What would you like to achieve?<textarea name="message" rows="6" required /></label>
-          <button className="btn" type="submit">Start a conversation <Arrow /></button>
+          <button className="btn" type="submit" disabled={submitting}>
+            {submitting ? 'Sending...' : 'Start a conversation'} <Arrow />
+          </button>
           {note && <p className="form-note" role="status">{note}</p>}
         </form>
         <div className="contact-details" data-reveal="right">
           <Eyebrow>Prefer email?</Eyebrow>
           <h3>We are happy to talk through your plans.</h3>
-          <p><strong>Address</strong><br />{SITE.address}</p>
-          <p><strong>Email</strong><br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
-          <p><strong>Phone</strong><br /><a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a></p>
+          <p><strong>Address</strong><br />{site.address}</p>
+          <p><strong>Email</strong><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p><strong>Phone</strong><br /><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></p>
         </div>
       </div>
     </section>
   );
 }
+
 function CtaSection({ section }) {
+  const { site } = useSiteData();
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
   const isImageCta = Boolean(section.backgroundImage);
+
   return (
     <section className={`section cta-section${isImageCta ? ' about-cta' : ''}`}>
       <div className="container">
@@ -991,116 +1170,44 @@ function CtaSection({ section }) {
               </SmartLink>
             )}
           </div>
-          {section.newsletter !== false && <div className="cta-newsletter">
-            <h3>{section.newsletter || 'Get the latest inspiration & insights'}</h3>
-            <form className="newsletter-form" onSubmit={(event) => {
-              event.preventDefault();
-              setNote(`Demo only — ${email} was not submitted.`);
-              setEmail('');
-            }}>
-              <input
-                type="email"
-                aria-label="Email address"
-                placeholder="Your email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-              <button type="submit" aria-label="Subscribe"><Arrow /></button>
-              {note && <p className="form-note" role="status">{note}</p>}
-            </form>
-          </div>}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ServiceDetailSection({ section }) {
-  const deliverables = section.features || [];
-  const outcomes = section.tags || [];
-  const serviceLinks = section.items || [];
-
-  return (
-    <section className="section service-detail">
-      <div className="container service-detail-layout">
-        <div className="service-detail-main" data-reveal="up">
-          <Eyebrow>{section.eyebrow}</Eyebrow>
-          <Heading as="h2" text={section.title} className="section-title" />
-          {section.body && <p className="service-detail-lead">{section.body}</p>}
-          {section.extendedBody && <p className="service-detail-body">{section.extendedBody}</p>}
-
-          {section.image && (
-            <div className="service-detail-media">
-              <img src={section.image} alt={section.imageAlt || section.title} />
-            </div>
-          )}
-
-          {deliverables.length > 0 && (
-            <div className="service-detail-block">
-              <h3>{section.deliverablesTitle || 'What is included'}</h3>
-              <div className="service-deliverables-grid">
-                {deliverables.map((item, index) => (
-                  <article className="service-deliverable-card" key={item.title || index} style={revealDelay(index)}>
-                    <div className="service-deliverable-head">
-                      {item.icon && <img className="service-deliverable-icon" src={item.icon} alt="" />}
-                      <span className="service-deliverable-num">{item.meta || String(index + 1).padStart(2, '0')}</span>
-                    </div>
-                    <h4>{item.title}</h4>
-                    <p>{item.body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {outcomes.length > 0 && (
-            <div className="service-detail-block">
-              <h3>{section.outcomesTitle || 'How this helps your business'}</h3>
-              <ul className="service-outcomes-list">
-                {outcomes.map((outcome) => (
-                  <li key={outcome}>
-                    <span className="service-outcome-check" aria-hidden="true">✓</span>
-                    <span>{outcome}</span>
-                  </li>
-                ))}
-              </ul>
+          {section.newsletter !== false && (
+            <div className="cta-newsletter">
+              <h3>{section.newsletter || 'Get the latest inspiration & insights'}</h3>
+              <form
+                className="newsletter-form"
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  if (site.newsletterEndpoint) {
+                    try {
+                      await fetch(site.newsletterEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                        body: JSON.stringify({ email })
+                      });
+                      setNote('Subscribed — thank you!');
+                    } catch {
+                      setNote('Could not subscribe right now. Please try again later.');
+                    }
+                  } else {
+                    setNote(`Demo only — ${email} was not submitted.`);
+                  }
+                  setEmail('');
+                }}
+              >
+                <input
+                  type="email"
+                  aria-label="Email address"
+                  placeholder="Your email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                />
+                <button type="submit" aria-label="Subscribe"><Arrow /></button>
+                {note && <p className="form-note" role="status">{note}</p>}
+              </form>
             </div>
           )}
         </div>
-
-        <aside className="service-detail-sidebar" data-reveal="right">
-          {serviceLinks.length > 0 && (
-            <div className="service-sidebar-card">
-              <h3>Our services</h3>
-              <nav className="service-sidebar-nav" aria-label="Services navigation">
-                {serviceLinks.map((item) => (
-                  <NavLink
-                    key={item.href}
-                    to={item.href}
-                    className={({ isActive }) => `service-sidebar-link${isActive ? ' active' : ''}`}
-                  >
-                    <span>{item.title}</span>
-                    <Arrow />
-                  </NavLink>
-                ))}
-              </nav>
-            </div>
-          )}
-
-          <div className="service-sidebar-cta">
-            <span className="service-sidebar-badge">Need help?</span>
-            <h3>{section.sideTitle || 'Let’s discuss your project'}</h3>
-            <p>{section.sideBody || 'Tell us about your goals and we will recommend a clear, practical way forward.'}</p>
-            <SmartLink className="btn" href={section.cta?.href || '/contact'}>
-              {section.cta?.label || 'Request a consultation'} <Arrow />
-            </SmartLink>
-            <div className="service-sidebar-contact">
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-              <a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a>
-            </div>
-          </div>
-        </aside>
       </div>
     </section>
   );
@@ -1138,7 +1245,58 @@ function Section({ section }) {
   return <Renderer section={section} />;
 }
 
+function renderSpanChildren(children = [], markDefs = []) {
+  return children.map((child, index) => {
+    if (!child || typeof child !== 'object') return child;
+    let node = child.text || '';
+    (child.marks || []).forEach((mark) => {
+      if (mark === 'strong') node = <strong key={`${index}-b`}>{node}</strong>;
+      else if (mark === 'em') node = <em key={`${index}-i`}>{node}</em>;
+      else if (mark === 'code') node = <code key={`${index}-c`}>{node}</code>;
+      else {
+        const def = markDefs.find((item) => item._key === mark);
+        if (def?.href) {
+          node = (
+            <a key={`${index}-a`} href={def.href} target="_blank" rel="noreferrer">
+              {node}
+            </a>
+          );
+        }
+      }
+    });
+    return <span key={child._key || index}>{node}</span>;
+  });
+}
+
+function RichArticleBody({ body = [] }) {
+  if (typeof body === 'string') {
+    return body.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>);
+  }
+  if (!Array.isArray(body)) return null;
+
+  return body.map((block, index) => {
+    if (typeof block === 'string') return <p key={index}>{block}</p>;
+    if (block?._type === 'image' && block.assetUrl) {
+      return (
+        <figure className="article-inline-image" key={block._key || index}>
+          <img src={block.assetUrl} alt={block.alt || ''} />
+        </figure>
+      );
+    }
+    if (block?._type === 'block') {
+      const content = renderSpanChildren(block.children, block.markDefs);
+      if (block.style === 'h2') return <h2 key={block._key || index}>{content}</h2>;
+      if (block.style === 'h3') return <h3 key={block._key || index}>{content}</h3>;
+      if (block.style === 'h4') return <h4 key={block._key || index}>{content}</h4>;
+      if (block.style === 'blockquote') return <blockquote key={block._key || index}>{content}</blockquote>;
+      return <p key={block._key || index}>{content}</p>;
+    }
+    return null;
+  });
+}
+
 function Page({ slug, fallback }) {
+  const { services, projects, posts, faqs, testimonials } = useSiteData();
   const [page, setPage] = useState(fallback);
 
   useEffect(() => {
@@ -1147,63 +1305,318 @@ function Page({ slug, fallback }) {
     setPage(fallback);
     if (!SANITY.projectId) return () => { active = false; };
 
-    const query = `*[_type == "routePage" && slug.current == "${slug}"][0]{ title, "slug": slug.current, description, sections[]{ ..., "imageUrl": image.asset->url, "decorUrl": decor.asset->url, "signatureUrl": signature.asset->url, "logoUrl": logo.asset->url, "imageUrls": images[].asset->url, "avatars": avatars[].asset->url, items[]{..., "imageUrl": image.asset->url, "logoUrl": logo.asset->url, "iconUrl": icon.asset->url}, "sidebar": sidebar{..., "popular": popular[]{..., "imageUrl": image.asset->url}} } }`;
-    const url = `https://${SANITY.projectId}.api.sanity.io/v${SANITY.apiVersion}/data/query/${SANITY.dataset}?query=${encodeURIComponent(query)}`;
-
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) throw new Error('Sanity request failed');
-        return response.json();
-      })
-      .then((data) => {
-        if (active && data.result) setPage(normalizePage(data.result, fallback));
+    fetchSanityQuery(buildRoutePageQuery(slug))
+      .then((result) => {
+        if (active && result) setPage(normalizePage(result, fallback));
       })
       .catch(() => {});
 
     return () => { active = false; };
   }, [slug, fallback]);
 
-  useEffect(() => {
-    document.title = page.title || fallback.title || SITE.brand;
-    const description = document.querySelector('meta[name="description"]');
-    if (description) description.setAttribute('content', page.description || fallback.description || '');
-  }, [page, fallback]);
+  const hydratedPage = useMemo(() => {
+    const sections = (page.sections || []).map((section) => {
+      if (section.type === 'services' && !section._customItems) {
+        return { ...section, items: services.length ? services : section.items };
+      }
+      if (section.type === 'split' && slug === 'home' && services.length) {
+        return {
+          ...section,
+          features: services
+            .filter((item) => item.featuredOnHome !== false)
+            .map(({ icon, title, body, href }) => ({ icon, title, body, href }))
+        };
+      }
+      if (section.type === 'projects' && projects.length) {
+        const list = slug === 'home' ? projects.filter((item) => item.featuredOnHome !== false) : projects;
+        return { ...section, items: list.length ? list : projects };
+      }
+      if (section.type === 'posts' && posts.length) {
+        return { ...section, items: posts };
+      }
+      if (section.type === 'faq' && slug === 'home' && faqs.length) {
+        const homeFaqs = faqs.filter((item) => item.showOnHome !== false);
+        return { ...section, items: homeFaqs.length ? homeFaqs : faqs };
+      }
+      if (section.type === 'testimonials' && testimonials.length) {
+        return { ...section, items: testimonials };
+      }
+      return section;
+    });
+    return { ...page, sections };
+  }, [page, slug, services, projects, posts, faqs, testimonials]);
 
-  useReveal(page);
+  usePageMeta(hydratedPage.title || fallback.title, hydratedPage.description || fallback.description);
+  useReveal(hydratedPage);
 
   return (
     <main className="route-page" key={slug}>
-      {(page.sections || []).map((section, index) => <Section key={index} section={section} />)}
+      {(hydratedPage.sections || []).map((section, index) => <Section key={index} section={section} />)}
+    </main>
+  );
+}
+
+function ServiceDetailPage() {
+  const { slug } = useParams();
+  const { services } = useSiteData();
+
+  useEffect(() => {
+    scrollToTop();
+  }, [slug]);
+
+  const serviceDoc = services.find((item) => item.slug === slug);
+  const pageData = useMemo(
+    () => (serviceDoc ? buildServicePageData(serviceDoc, services) : null),
+    [serviceDoc, services]
+  );
+
+  usePageMeta(pageData?.title, pageData?.description);
+  useReveal(pageData);
+
+  if (!pageData) {
+    return <Navigate to="/our-services" replace />;
+  }
+
+  return (
+    <main className="route-page" key={`service-${slug}`}>
+      {pageData.sections.map((section, index) => <Section key={index} section={section} />)}
+    </main>
+  );
+}
+
+function PostDetailPage() {
+  const { slug } = useParams();
+  const { posts } = useSiteData();
+
+  useEffect(() => {
+    scrollToTop();
+  }, [slug]);
+
+  const post = posts.find((item) => item.slug === slug);
+  const related = posts.filter((item) => item.slug !== slug).slice(0, 3);
+
+  usePageMeta(post ? `${post.title} | Efritin Digital` : undefined, post?.seoDescription || post?.excerpt);
+  useReveal(post);
+
+  if (!post) {
+    return <Navigate to="/news" replace />;
+  }
+
+  return (
+    <main className="route-page" key={`post-${slug}`}>
+      <section className="page-hero" data-reveal="up">
+        <div className="container">
+          <div className="breadcrumb">Home / Blog / {post.category || 'Article'}</div>
+          <h1>{post.title}</h1>
+          <div className="article-meta-bar">
+            {post.category && <span>{post.category}</span>}
+            {post.date && <span>{post.date}</span>}
+            {post.readTime && <span>{post.readTime}</span>}
+            {post.authorName && <span>By {post.authorName}{post.authorRole ? ` · ${post.authorRole}` : ''}</span>}
+          </div>
+        </div>
+      </section>
+
+      <section className="section article-detail">
+        <div className="container article-detail-wrap">
+          {post.image && (
+            <div className="article-cover" data-reveal="up">
+              <img src={post.image} alt={post.title} />
+            </div>
+          )}
+          <div className="article-body" data-reveal="up">
+            {post.excerpt && <p className="article-lead">{post.excerpt}</p>}
+            <RichArticleBody body={post.body} />
+            {post.tags?.length > 0 && (
+              <div className="article-tags">
+                {post.tags.map((tag) => <span key={tag}>{tag}</span>)}
+              </div>
+            )}
+            <SmartLink className="text-link" href="/news">
+              Back to all articles <Arrow />
+            </SmartLink>
+          </div>
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section className="section article-related">
+          <div className="container">
+            <Eyebrow>Keep reading</Eyebrow>
+            <h2 className="section-title">More practical insights</h2>
+            <div className="article-related-grid">
+              {related.map((item, index) => (
+                <article className="post-card" key={item.slug || index} data-reveal="up" style={revealDelay(index)}>
+                  <SmartLink href={item.href}><img src={item.image} alt={item.title} /></SmartLink>
+                  <div className="post-body">
+                    <div className="post-meta">
+                      <span>{item.category}</span>
+                      <span>{item.date}</span>
+                    </div>
+                    <h3><SmartLink href={item.href}>{item.title}</SmartLink></h3>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <CtaSection
+        section={{
+          eyebrow: 'Ready to apply this?',
+          title: 'Let’s talk about your business',
+          body: 'Tell us what you’re working on and we’ll discuss practical next steps.',
+          href: '/contact',
+          label: 'Request a consultation',
+          newsletter: false
+        }}
+      />
+    </main>
+  );
+}
+
+function CaseStudyDetailPage() {
+  const { slug } = useParams();
+  const { projects } = useSiteData();
+
+  useEffect(() => {
+    scrollToTop();
+  }, [slug]);
+
+  const project = projects.find((item) => item.slug === slug);
+  const others = projects.filter((item) => item.slug !== slug).slice(0, 3);
+
+  usePageMeta(project ? `${project.title} | Case Study | Efritin Digital` : undefined, project?.summary);
+  useReveal(project);
+
+  if (!project) {
+    return <Navigate to="/case-studies" replace />;
+  }
+
+  return (
+    <main className="route-page" key={`case-${slug}`}>
+      <section className="page-hero" data-reveal="up">
+        <div className="container">
+          <div className="breadcrumb">Home / Our Work / {project.title}</div>
+          <h1>{project.title}</h1>
+          {project.summary && <p className="section-lead">{project.summary}</p>}
+        </div>
+      </section>
+
+      <section className="section case-detail">
+        <div className="container">
+          <div className="case-meta-strip" data-reveal="up">
+            <div><span>Client</span><strong>{project.client || project.title}</strong></div>
+            <div><span>Category</span><strong>{project.category || 'Digital Project'}</strong></div>
+            {project.year && <div><span>Year</span><strong>{project.year}</strong></div>}
+            {project.servicesUsed?.length > 0 && <div><span>Scope</span><strong>{project.servicesUsed.join(', ')}</strong></div>}
+          </div>
+
+          {project.image && (
+            <div className="case-cover" data-reveal="up">
+              <img src={project.image} alt={project.title} />
+            </div>
+          )}
+
+          <div className="case-story-grid">
+            {project.challenge && (
+              <div className="case-story-card" data-reveal="left">
+                <Eyebrow>The challenge</Eyebrow>
+                <h2>What the business needed</h2>
+                <p>{project.challenge}</p>
+              </div>
+            )}
+            {project.solution && (
+              <div className="case-story-card" data-reveal="right">
+                <Eyebrow>Our approach</Eyebrow>
+                <h2>What we delivered</h2>
+                <p>{project.solution}</p>
+              </div>
+            )}
+          </div>
+
+          {project.results?.length > 0 && (
+            <div className="service-detail-block" data-reveal="up">
+              <h3>Key outcomes</h3>
+              <ul className="service-outcomes-list">
+                {project.results.map((result) => (
+                  <li key={result}>
+                    <span className="service-outcome-check" aria-hidden="true">✓</span>
+                    <span>{result}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="case-actions">
+            <SmartLink className="text-link" href="/case-studies">
+              Back to all work <Arrow />
+            </SmartLink>
+            {project.liveUrl && (
+              <a className="btn" href={project.liveUrl} target="_blank" rel="noreferrer">
+                Visit live project <Arrow />
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {others.length > 0 && (
+        <ProjectsSection
+          section={{
+            eyebrow: 'More work',
+            title: 'Explore other recent projects',
+            items: others
+          }}
+        />
+      )}
+
+      <CtaSection
+        section={{
+          eyebrow: 'Have a similar project?',
+          title: 'Let’s talk about your goals',
+          href: '/contact',
+          label: 'Request a consultation',
+          newsletter: false
+        }}
+      />
     </main>
   );
 }
 
 function Footer() {
+  const { site } = useSiteData();
+  const footerCta = site.footerCtaButton || { label: 'Tell us about your project', href: '/contact' };
+
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-cta">
           <div>
-            <span>YOUR DIGITAL PARTNER FOR BUSINESS GROWTH</span>
-            <h2>Let’s talk</h2>
-            <SmartLink className="btn" href="/contact">Tell us about your project <Arrow /></SmartLink>
+            <span>{site.footerCtaEyebrow || 'YOUR DIGITAL PARTNER FOR BUSINESS GROWTH'}</span>
+            <h2>{site.footerCtaTitle || 'Let’s talk'}</h2>
+            <SmartLink className="btn" href={footerCta.href || '/contact'}>
+              {footerCta.label || 'Tell us about your project'} <Arrow />
+            </SmartLink>
           </div>
           <div className="footer-contact">
             <span>CONTACT</span>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a>
-            <p>{SITE.address}</p>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a>
+            <p>{site.address}</p>
           </div>
         </div>
         <div className="footer-grid">
           <div className="footer-brand-column">
-            <Link to="/" className="footer-brand"><img src={SITE.logo} alt={SITE.brand} /></Link>
-            <p>{SITE.tagline}</p>
+            <Link to="/" className="footer-brand"><img src={site.logo} alt={site.brand} /></Link>
+            <p>{site.tagline}</p>
           </div>
           <div>
             <h4>Explore</h4>
             <ul className="footer-links">
-              {SITE.footerLinks.map((link) => (
+              {(site.footerLinks || []).map((link) => (
                 <li key={link.label}><SmartLink href={link.href}>{link.label}</SmartLink></li>
               ))}
             </ul>
@@ -1211,23 +1624,61 @@ function Footer() {
           <div>
             <h4>Follow</h4>
             <ul className="footer-links footer-socials">
-              {(SITE.socials || []).map((social) => (
+              {(site.socials || []).map((social) => (
                 <li key={social.label}><a href={social.href} target="_blank" rel="noreferrer">{social.label} <Arrow /></a></li>
               ))}
             </ul>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>{SITE.copyright}</span>
+          <span>{site.copyright}</span>
           <button className="back-to-top" type="button" aria-label="Back to top" onClick={scrollToTop}><Arrow /></button>
         </div>
       </div>
     </footer>
   );
 }
+
 export default function App() {
+  const [cmsState, setCmsState] = useState({
+    site: INITIAL_SITE,
+    services: INITIAL_SERVICES,
+    posts: INITIAL_POSTS,
+    projects: INITIAL_PROJECTS,
+    faqs: FAQS,
+    testimonials: TESTIMONIALS
+  });
+
+  useEffect(() => {
+    if (!SANITY.projectId) return undefined;
+    let active = true;
+
+    fetchSanityQuery(SITE_DATA_QUERY)
+      .then((result) => {
+        if (!active || !result) return;
+        const liveServices = result.services?.length ? result.services.map(normalizeService) : INITIAL_SERVICES;
+        const livePosts = result.posts?.length ? result.posts.map(normalizePost) : INITIAL_POSTS;
+        const liveProjects = result.projects?.length ? result.projects.map(normalizeProject) : INITIAL_PROJECTS;
+        const liveFaqs = result.faqs?.length ? result.faqs : FAQS;
+        const liveTestimonials = result.testimonials?.length ? result.testimonials : TESTIMONIALS;
+        const liveSite = normalizeSiteSettings(result.settings, SITE, liveServices);
+
+        setCmsState({
+          site: liveSite,
+          services: liveServices,
+          posts: livePosts,
+          projects: liveProjects,
+          faqs: liveFaqs,
+          testimonials: liveTestimonials
+        });
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, []);
+
   return (
-    <>
+    <SiteContext.Provider value={cmsState}>
       <Header />
       <ScrollProgress />
       <Routes>
@@ -1238,9 +1689,12 @@ export default function App() {
             element={<Page slug={route.slug} fallback={PAGES[route.key]} />}
           />
         ))}
+        <Route path="/our-services/:slug" element={<ServiceDetailPage />} />
+        <Route path="/news/:slug" element={<PostDetailPage />} />
+        <Route path="/case-studies/:slug" element={<CaseStudyDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
-    </>
+    </SiteContext.Provider>
   );
 }
