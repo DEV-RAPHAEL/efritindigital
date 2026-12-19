@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import { SANITY, STUDIO_URL } from './config.js';
+import { SANITY } from './config.js';
 import { FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from './content.js';
 import {
   SITE_DATA_QUERY,
@@ -1639,19 +1639,14 @@ function Footer() {
   );
 }
 
-function ExternalRedirect({ to }) {
-  useEffect(() => {
-    window.location.replace(to);
-  }, [to]);
-
+function AdminDevNotice() {
   return (
     <main className="route-page">
       <section className="page-hero">
         <div className="container">
-          <h1>Opening Sanity Studio</h1>
+          <h1>Sanity Studio (/admin)</h1>
           <p className="section-lead">
-            Redirecting to your CMS dashboard. If it does not open automatically,{' '}
-            <a className="text-link" href={to}>click here to open Sanity Studio</a>.
+            In production (and <code>npm run preview</code> after <code>npm run build</code>), Sanity Studio is self-hosted directly at <code>/admin</code>. For local Studio hot-reloading, run <code>cd studio &amp;&amp; npm run dev</code>.
           </p>
         </div>
       </section>
@@ -1712,8 +1707,8 @@ export default function App() {
         <Route path="/our-services/:slug" element={<ServiceDetailPage />} />
         <Route path="/news/:slug" element={<PostDetailPage />} />
         <Route path="/case-studies/:slug" element={<CaseStudyDetailPage />} />
-        <Route path="/admin" element={<ExternalRedirect to={STUDIO_URL} />} />
-        <Route path="/admin/*" element={<ExternalRedirect to={STUDIO_URL} />} />
+        <Route path="/admin" element={<AdminDevNotice />} />
+        <Route path="/admin/*" element={<AdminDevNotice />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />

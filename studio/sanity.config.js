@@ -10,6 +10,7 @@ export default defineConfig({
   title: 'Efritin Digital CMS',
   projectId: 'jttowcg7',
   dataset: 'production',
+  basePath: '/admin',
   plugins: [
     structureTool({
       structure: (S) =>

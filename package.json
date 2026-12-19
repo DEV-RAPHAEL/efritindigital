@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:studio",
+    "build:site": "vite build",
+    "build:studio": "node scripts/build-studio.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

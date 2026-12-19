@@ -4,7 +4,7 @@ Vite + React clone of the Diteck demo homepage and top-level pages. Build locall
 
 ## Pages
 
-`/`, `/about-us`, `/our-services`, `/our-services/:slug`, `/case-studies`, `/case-studies/:slug`, `/news`, `/news/:slug`, `/contact`. Clean URLs are handled by `public/_redirects` (Netlify) and `public/.htaccess` (Apache/cPanel), which Vite copies into `dist/`. If you install in a subfolder instead of the domain root, adjust `RewriteBase` in `dist/.htaccess` and the asset paths.
+`/`, `/about-us`, `/our-services`, `/our-services/:slug`, `/case-studies`, `/case-studies/:slug`, `/news`, `/news/:slug`, `/contact`, and self-hosted Sanity Studio at `/admin`. Clean URLs and `/admin/*` routing are handled by `public/_redirects` (Netlify) and `public/.htaccess` (Apache/cPanel), which Vite copies into `dist/`. If you install in a subfolder instead of the domain root, adjust `RewriteBase` in `dist/.htaccess` and the asset paths.
 
 ## Run locally
 
@@ -25,10 +25,10 @@ Upload the contents of `dist/` to `public_html` (or the target folder) with File
 
 ## Connect Sanity
 
-Sanity is configured in `studio/` for project `jttowcg7` (`production` dataset) and wired in [src/config.js](src/config.js).
+Sanity is configured in `studio/` for project `jttowcg7` (`production` dataset) with `basePath: '/admin'` and wired in [src/config.js](src/config.js).
 
-- **Run Studio locally:** `cd studio && npm install && npm run dev`
-- **Deploy hosted Studio:** `cd studio && npm run deploy`
+- **Self-hosted Studio (`/admin`):** `npm run build` builds the React app into `dist/` and builds Sanity Studio into `dist/admin/` via [scripts/build-studio.mjs](scripts/build-studio.mjs) (configured in [netlify.toml](netlify.toml) with `NODE_VERSION = "22"`).
+- **Run Studio locally:** `cd studio && npm install && npm run dev` (serves at `http://localhost:3333/admin`)
 - **Re-seed initial content:** `cd studio && npm run seed`
 - **Schemas:** Defined in [sanity/schemaTypes.js](sanity/schemaTypes.js) and imported into [studio/sanity.config.js](studio/sanity.config.js):
   - `siteSettings`: Logo, brand tagline, navigation, footer links/CTA, address, email, phone, socials, and optional form endpoints.
@@ -39,7 +39,7 @@ Sanity is configured in `studio/` for project `jttowcg7` (`production` dataset) 
   - `testimonial`: Manage client testimonials.
   - `routePage`: Page-level copy/sections for `home`, `about-us`, `our-services`, `case-studies-01`, `blog`, and `contact`.
 
-In Sanity Manage → API → CORS Origins, add your live Netlify/custom domain (as well as `http://localhost:5173`). Leave `projectId` empty in `src/config.js` to use only the bundled fallback content in `src/content.js`.
+In Sanity Manage → API → CORS Origins, add any custom production domain with **Allow credentials** enabled (needed for logging into self-hosted `/admin`). `https://*.netlify.app`, `http://localhost:5173`, `http://localhost:4173`, and `http://localhost:3333` are already configured with credentials enabled. Leave `projectId` empty in `src/config.js` to use only the bundled fallback content in `src/content.js`.
 
 ## Notes
 

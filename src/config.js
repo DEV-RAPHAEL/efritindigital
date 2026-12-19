@@ -4,5 +4,3 @@ export const SANITY = {
   dataset: 'production',
   apiVersion: '2024-10-01'
 };
-
-export const STUDIO_URL = 'https://efritindigital.sanity.studio/';
