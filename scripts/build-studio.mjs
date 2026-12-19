@@ -30,3 +30,10 @@ if (!fs.existsSync(sanityBin)) {
 }
 
 runNpm(['exec', '--', 'sanity', 'build', '../dist/admin', '-y']);
+
+const adminHtmlPath = path.join(rootDir, 'dist', 'admin', 'index.html');
+if (fs.existsSync(adminHtmlPath)) {
+  const html = fs.readFileSync(adminHtmlPath, 'utf8');
+  const fixed = html.replace(/(href|src)="\/static\//g, '$1="/admin/static/');
+  if (fixed !== html) fs.writeFileSync(adminHtmlPath, fixed, 'utf8');
+}

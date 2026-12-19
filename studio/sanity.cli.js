@@ -5,6 +5,9 @@ export default defineCliConfig({
     projectId: 'jttowcg7',
     dataset: 'production'
   },
+  project: {
+    basePath: '/admin'
+  },
   studioHost: 'efritindigital',
   deployment: {
     appId: 'mzrozxmzq462dak2suavalww'
