@@ -7,6 +7,9 @@ const ROUTES = [
   { path: '/', key: 'home', slug: 'home' },
   { path: '/about-us', key: 'about', slug: 'about-us' },
   { path: '/our-services', key: 'services', slug: 'our-services' },
+  { path: '/our-services/web-design-development', key: 'serviceWebDesign', slug: 'web-design-development' },
+  { path: '/our-services/digital-marketing', key: 'serviceDigitalMarketing', slug: 'digital-marketing' },
+  { path: '/our-services/data-analysis', key: 'serviceDataAnalysis', slug: 'data-analysis' },
   { path: '/case-studies', key: 'cases', slug: 'case-studies-01' },
   { path: '/news', key: 'news', slug: 'blog' },
   { path: '/contact', key: 'contact', slug: 'contact' }
@@ -266,6 +269,7 @@ function HeroSection({ section }) {
       </div>
       <div className="container hero-inner">
         <div className="hero-copy">
+          <Eyebrow>{section.eyebrow}</Eyebrow>
           <h1>
             <span>{firstLine}</span>
             <span className="hero-line-two">
@@ -278,6 +282,7 @@ function HeroSection({ section }) {
             </span>
             {thirdLine && <span className="hero-line-three">{thirdLine}</span>}
           </h1>
+          {section.body && <p className="hero-description">{section.body}</p>}
           {section.cta && (
             <SmartLink className="btn btn-outline" href={section.cta.href}>
               {section.cta.label} <Arrow />
@@ -286,7 +291,7 @@ function HeroSection({ section }) {
           {section.heroImage && (
             <div className="hero-feature" data-reveal="up">
               <img src={section.heroImage} alt="" />
-              <div className="hero-proof hero-proof-overlay" data-reveal="right">
+              {(section.stat || section.avatars?.length) && <div className="hero-proof hero-proof-overlay" data-reveal="right">
                 <div className="hero-proof-avatars">
                   {(section.avatars || []).map((avatar, index) => (
                     <img key={index} src={avatar} alt="" />
@@ -294,10 +299,10 @@ function HeroSection({ section }) {
                 </div>
                 <strong><AnimatedNumber value={section.stat} /></strong>
                 <small>{section.statLabel}</small>
-              </div>
+              </div>}
             </div>
           )}
-          {!section.heroImage && <div className="hero-proof" data-reveal="right">
+          {!section.heroImage && section.stat && <div className="hero-proof" data-reveal="right">
             <strong><AnimatedNumber value={section.stat} /></strong>
             <small>{section.statLabel}</small>
           </div>}
@@ -364,6 +369,11 @@ function SplitSection({ section }) {
       {feature.icon && <img className="feature-icon" src={feature.icon} alt="" />}
       <h3>{feature.title}</h3>
       <p>{feature.body}</p>
+      {feature.href && (
+        <SmartLink className="feature-card-link" href={feature.href}>
+          Learn more <Arrow />
+        </SmartLink>
+      )}
     </div>
   ));
 
@@ -421,6 +431,7 @@ function ServicesSection({ section }) {
           <div className="services-showcase-heading">
             <Eyebrow>{section.eyebrow}</Eyebrow>
             <Heading as="h2" text={section.title} className="section-title" />
+            {section.body && <p className="section-lead">{section.body}</p>}
           </div>
           <div className="services-card-grid">
             {(section.items || []).map((item, index) => (
@@ -469,6 +480,11 @@ function ServicesSection({ section }) {
                     <p>{item.body}</p>
                     {item.tags?.length > 0 && (
                       <div className="tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                    )}
+                    {item.href && (
+                      <SmartLink className="service-row-link" href={item.href}>
+                        Explore {item.title} <Arrow />
+                      </SmartLink>
                     )}
                   </div>
                 )}
@@ -823,6 +839,30 @@ function FeaturesSection({ section }) {
   );
 }
 
+function FAQSection({ section }) {
+  const [active, setActive] = useState(0);
+  return (
+    <section className="section faq-section">
+      <div className="container faq-layout">
+        <div className="faq-heading">
+          <Eyebrow>{section.eyebrow}</Eyebrow>
+          <Heading as="h2" text={section.title} className="section-title" />
+        </div>
+        <div className="faq-list">
+          {(section.items || []).map((item, index) => (
+            <article className={`faq-item${active === index ? ' active' : ''}`} key={item.title}>
+              <button type="button" aria-expanded={active === index} onClick={() => setActive(active === index ? -1 : index)}>
+                <span>{item.title}</span><span className="faq-toggle" aria-hidden="true">{active === index ? '−' : '+'}</span>
+              </button>
+              {active === index && <p>{item.body}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function CalloutSection({ section }) {
   return (
     <section className="section">
@@ -892,17 +932,22 @@ function ContactFormSection() {
       <div className="container contact-form-wrap">
         <form className="contact-form" data-reveal="left" onSubmit={(event) => {
           event.preventDefault();
-          setNote('Demo only — connect a form endpoint to receive messages.');
+          const data = new FormData(event.currentTarget);
+          const subject = encodeURIComponent(`Project enquiry from ${data.get('name')}`);
+          const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`);
+          window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
+          setNote('Your email app will open with your project enquiry.');
         }}>
-          <label>Your name<input name="name" required /></label>
-          <label>Email<input name="email" type="email" required /></label>
-          <label>Subject<input name="subject" required /></label>
-          <label>Message<textarea name="message" rows="6" required /></label>
-          <button className="btn" type="submit">Send message <Arrow /></button>
+          <h2>Tell us about your project</h2>
+          <label>Your name<input name="name" autoComplete="name" required /></label>
+          <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
+          <label>What would you like to achieve?<textarea name="message" rows="6" required /></label>
+          <button className="btn" type="submit">Start a conversation <Arrow /></button>
           {note && <p className="form-note" role="status">{note}</p>}
         </form>
         <div className="contact-details" data-reveal="right">
-          <h3>Contact information</h3>
+          <Eyebrow>Prefer email?</Eyebrow>
+          <h3>We are happy to talk through your plans.</h3>
           <p><strong>Address</strong><br />{SITE.address}</p>
           <p><strong>Email</strong><br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
           <p><strong>Phone</strong><br /><a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a></p>
@@ -911,7 +956,6 @@ function ContactFormSection() {
     </section>
   );
 }
-
 function CtaSection({ section }) {
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
@@ -920,7 +964,7 @@ function CtaSection({ section }) {
     <section className={`section cta-section${isImageCta ? ' about-cta' : ''}`}>
       <div className="container">
         <div
-          className="cta-panel"
+          className={`cta-panel${section.newsletter === false ? ' cta-no-newsletter' : ''}`}
           data-reveal="up"
           style={isImageCta ? { backgroundImage: `linear-gradient(rgba(25, 27, 38, .66), rgba(25, 27, 38, .66)), url("${section.backgroundImage}")` } : undefined}
         >
@@ -934,7 +978,7 @@ function CtaSection({ section }) {
               </SmartLink>
             )}
           </div>
-          <div className="cta-newsletter">
+          {section.newsletter !== false && <div className="cta-newsletter">
             <h3>{section.newsletter || 'Get the latest inspiration & insights'}</h3>
             <form className="newsletter-form" onSubmit={(event) => {
               event.preventDefault();
@@ -952,8 +996,98 @@ function CtaSection({ section }) {
               <button type="submit" aria-label="Subscribe"><Arrow /></button>
               {note && <p className="form-note" role="status">{note}</p>}
             </form>
-          </div>
+          </div>}
         </div>
+      </div>
+    </section>
+  );
+}
+
+function ServiceDetailSection({ section }) {
+  const deliverables = section.features || [];
+  const outcomes = section.tags || [];
+  const serviceLinks = section.items || [];
+
+  return (
+    <section className="section service-detail">
+      <div className="container service-detail-layout">
+        <div className="service-detail-main" data-reveal="up">
+          <Eyebrow>{section.eyebrow}</Eyebrow>
+          <Heading as="h2" text={section.title} className="section-title" />
+          {section.body && <p className="service-detail-lead">{section.body}</p>}
+          {section.extendedBody && <p className="service-detail-body">{section.extendedBody}</p>}
+
+          {section.image && (
+            <div className="service-detail-media">
+              <img src={section.image} alt={section.imageAlt || section.title} />
+            </div>
+          )}
+
+          {deliverables.length > 0 && (
+            <div className="service-detail-block">
+              <h3>{section.deliverablesTitle || 'What is included'}</h3>
+              <div className="service-deliverables-grid">
+                {deliverables.map((item, index) => (
+                  <article className="service-deliverable-card" key={item.title || index} style={revealDelay(index)}>
+                    <div className="service-deliverable-head">
+                      {item.icon && <img className="service-deliverable-icon" src={item.icon} alt="" />}
+                      <span className="service-deliverable-num">{item.meta || String(index + 1).padStart(2, '0')}</span>
+                    </div>
+                    <h4>{item.title}</h4>
+                    <p>{item.body}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {outcomes.length > 0 && (
+            <div className="service-detail-block">
+              <h3>{section.outcomesTitle || 'How this helps your business'}</h3>
+              <ul className="service-outcomes-list">
+                {outcomes.map((outcome) => (
+                  <li key={outcome}>
+                    <span className="service-outcome-check" aria-hidden="true">✓</span>
+                    <span>{outcome}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <aside className="service-detail-sidebar" data-reveal="right">
+          {serviceLinks.length > 0 && (
+            <div className="service-sidebar-card">
+              <h3>Our services</h3>
+              <nav className="service-sidebar-nav" aria-label="Services navigation">
+                {serviceLinks.map((item) => (
+                  <NavLink
+                    key={item.href}
+                    to={item.href}
+                    className={({ isActive }) => `service-sidebar-link${isActive ? ' active' : ''}`}
+                  >
+                    <span>{item.title}</span>
+                    <Arrow />
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+          )}
+
+          <div className="service-sidebar-cta">
+            <span className="service-sidebar-badge">Need help?</span>
+            <h3>{section.sideTitle || 'Let’s discuss your project'}</h3>
+            <p>{section.sideBody || 'Tell us about your goals and we will recommend a clear, practical way forward.'}</p>
+            <SmartLink className="btn" href={section.cta?.href || '/contact'}>
+              {section.cta?.label || 'Request a consultation'} <Arrow />
+            </SmartLink>
+            <div className="service-sidebar-contact">
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              <a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
   );
@@ -965,6 +1099,7 @@ const SECTION_RENDERERS = {
   aboutOverview: AboutOverviewSection,
   split: SplitSection,
   services: ServicesSection,
+  serviceDetail: ServiceDetailSection,
   stats: StatsSection,
   projects: ProjectsSection,
   team: TeamSection,
@@ -973,6 +1108,7 @@ const SECTION_RENDERERS = {
   cards: CardsSection,
   highlight: HighlightSection,
   features: FeaturesSection,
+  faq: FAQSection,
   callout: CalloutSection,
   awards: AwardsSection,
   offices: OfficesSection,
@@ -1030,77 +1166,52 @@ function Page({ slug, fallback }) {
 }
 
 function Footer() {
-  const [email, setEmail] = useState('');
-  const [note, setNote] = useState('');
-
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-cta">
           <div>
-            <span>Tell us about your project</span>
-            <h2>Let's talk</h2>
+            <span>YOUR DIGITAL PARTNER FOR BUSINESS GROWTH</span>
+            <h2>Let’s talk</h2>
+            <SmartLink className="btn" href="/contact">Tell us about your project <Arrow /></SmartLink>
           </div>
-          <div className="footer-newsletter">
-            <h3>Get the latest inspiration &amp; insights</h3>
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              setNote(`Demo only — ${email} was not submitted.`);
-              setEmail('');
-            }}>
-              <input
-                type="email"
-                aria-label="Email address"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-              <button type="submit" aria-label="Subscribe"><Arrow /></button>
-              {note && <p className="form-note" role="status">{note}</p>}
-            </form>
+          <div className="footer-contact">
+            <span>CONTACT</span>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a>
+            <p>{SITE.address}</p>
           </div>
         </div>
         <div className="footer-grid">
+          <div className="footer-brand-column">
+            <Link to="/" className="footer-brand"><img src={SITE.logo} alt={SITE.brand} /></Link>
+            <p>{SITE.tagline}</p>
+          </div>
           <div>
             <h4>Explore</h4>
             <ul className="footer-links">
-              {SITE.footerLinks.slice(0, 5).map((link) => (
+              {SITE.footerLinks.map((link) => (
                 <li key={link.label}><SmartLink href={link.href}>{link.label}</SmartLink></li>
               ))}
             </ul>
           </div>
           <div>
-            <h4>More</h4>
-            <ul className="footer-links">
-              {SITE.footerLinks.slice(5).map((link) => (
-                <li key={link.label}><SmartLink href={link.href}>{link.label}</SmartLink></li>
+            <h4>Follow</h4>
+            <ul className="footer-links footer-socials">
+              {(SITE.socials || []).map((social) => (
+                <li key={social.label}><a href={social.href} target="_blank" rel="noreferrer">{social.label} <Arrow /></a></li>
               ))}
             </ul>
-          </div>
-          <div>
-            <h4>Head office</h4>
-            <p>{SITE.address}</p>
-            <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a><br /><a href={`tel:${SITE.phone.replace(/[^\d+]/g, '')}`}>{SITE.phone}</a></p>
           </div>
         </div>
         <div className="footer-bottom">
           <span>{SITE.copyright}</span>
-          <span>Template Designed by Opal_WP</span>
-          <button
-            className="back-to-top"
-            type="button"
-            aria-label="Back to top"
-            onClick={scrollToTop}
-          >
-            <Arrow />
-          </button>
+          <button className="back-to-top" type="button" aria-label="Back to top" onClick={scrollToTop}><Arrow /></button>
         </div>
       </div>
     </footer>
   );
 }
-
 export default function App() {
   return (
     <>
