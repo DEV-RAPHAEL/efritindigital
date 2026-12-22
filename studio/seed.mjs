@@ -41,9 +41,14 @@ async function mapContentItem(item, prefix, index) {
     _type: 'contentItem',
     _key: key(prefix, index)
   };
+  const normalized = {
+    ...item,
+    ...(item.title === undefined && item.city !== undefined ? { title: item.city } : {}),
+    ...(item.body === undefined && item.address !== undefined ? { body: item.address } : {})
+  };
   const copyFields = ['title', 'body', 'meta', 'value', 'label', 'name', 'role', 'phone', 'quote', 'category', 'date', 'href', 'tags'];
   for (const field of copyFields) {
-    if (item[field] !== undefined) mapped[field] = item[field];
+    if (normalized[field] !== undefined) mapped[field] = normalized[field];
   }
   if (item.cta) mapped.cta = { _type: 'object', label: item.cta.label, href: item.cta.href };
   const img = await toImageField(item.image);

@@ -69,6 +69,62 @@ function Arrow() {
   return <span aria-hidden="true">→</span>;
 }
 
+function whatsappHref(phone = '', text = 'Hi Efritin Digital, I would like to discuss a project.') {
+  const digits = String(phone).replace(/\(0\)/g, '').replace(/\D/g, '');
+  if (!digits) return '#';
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+async function submitLeadForm({ site, payload, mailtoSubject, mailtoBody }) {
+  if (site.contactFormEndpoint) {
+    const res = await fetch(site.contactFormEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Endpoint submission failed');
+    return 'endpoint';
+  }
+
+  try {
+    const phpRes = await fetch('/contact.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const contentType = phpRes.headers.get('content-type') || '';
+    if (phpRes.ok && contentType.includes('application/json')) {
+      const json = await phpRes.json();
+      if (json?.ok) return 'php';
+    }
+  } catch {
+    // PHP mail handler unavailable (static host / local dev); try Netlify Forms next.
+  }
+
+  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  if (!isLocal) {
+    try {
+      const encoded = new URLSearchParams({
+        'form-name': 'quote-request',
+        ...Object.fromEntries(
+          Object.entries(payload).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : String(v ?? '')])
+        )
+      });
+      const nfRes = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: encoded.toString()
+      });
+      if (nfRes.ok) return 'netlify';
+    } catch {
+      // Fall through to mailto.
+    }
+  }
+
+  window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(mailtoSubject)}&body=${encodeURIComponent(mailtoBody)}`;
+  return 'mailto';
+}
+
 function revealDelay(index) {
   return { transitionDelay: `${Math.min(index, 8) * 60}ms` };
 }
@@ -603,7 +659,9 @@ function ServiceDetailSection({ section }) {
             </SmartLink>
             <div className="service-sidebar-contact">
               <a href={`mailto:${site.email}`}>{site.email}</a>
-              <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a>
+              <a href={whatsappHref(site.phone)} target="_blank" rel="noreferrer">
+                WhatsApp: {site.phone}
+              </a>
             </div>
           </div>
         </aside>
@@ -1070,6 +1128,7 @@ function AwardsSection({ section }) {
 }
 
 function OfficesSection({ section }) {
+  const { site } = useSiteData();
   return (
     <section className="section">
       <div className="container">
@@ -1083,6 +1142,22 @@ function OfficesSection({ section }) {
               <p>{office.address || office.body}</p>
             </div>
           ))}
+          <div className="office" data-reveal="up" style={revealDelay(1)}>
+            <h3>WhatsApp</h3>
+            <p>
+              <a className="office-link" href={whatsappHref(site.phone)} target="_blank" rel="noreferrer">
+                {site.phone} — Chat on WhatsApp <Arrow />
+              </a>
+            </p>
+          </div>
+          <div className="office" data-reveal="up" style={revealDelay(2)}>
+            <h3>Email</h3>
+            <p>
+              <a className="office-link" href={`mailto:${site.email}`}>
+                {site.email} <Arrow />
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -1104,28 +1179,28 @@ function ContactFormSection() {
             event.preventDefault();
             const form = event.currentTarget;
             const data = new FormData(form);
-            if (site.contactFormEndpoint) {
-              setSubmitting(true);
-              try {
-                const res = await fetch(site.contactFormEndpoint, {
-                  method: 'POST',
-                  headers: { Accept: 'application/json' },
-                  body: data
-                });
-                if (!res.ok) throw new Error('Form submission failed');
+            const name = String(data.get('name') || '');
+            const email = String(data.get('email') || '');
+            const message = String(data.get('message') || '');
+            setSubmitting(true);
+            try {
+              const via = await submitLeadForm({
+                site,
+                payload: { name, email, notes: message },
+                mailtoSubject: `Project enquiry from ${name}`,
+                mailtoBody: `Name: ${name}\nEmail: ${email}\n\n${message}`
+              });
+              if (via === 'mailto') {
+                setNote('Your email app will open with your project enquiry.');
+              } else {
                 form.reset();
-                setNote('Thank you — your message has been sent.');
-              } catch {
-                setNote(`Could not submit online. Please email ${site.email} directly.`);
-              } finally {
-                setSubmitting(false);
+                setNote('Thank you — your enquiry has been sent.');
               }
-              return;
+            } catch {
+              setNote(`Could not submit online. Please email ${site.email} or message us on WhatsApp.`);
+            } finally {
+              setSubmitting(false);
             }
-            const subject = encodeURIComponent(`Project enquiry from ${data.get('name')}`);
-            const body = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${data.get('message')}`);
-            window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-            setNote('Your email app will open with your project enquiry.');
           }}
         >
           <h2>Tell us about your project</h2>
@@ -1138,11 +1213,16 @@ function ContactFormSection() {
           {note && <p className="form-note" role="status">{note}</p>}
         </form>
         <div className="contact-details" data-reveal="right">
-          <Eyebrow>Prefer email?</Eyebrow>
+          <Eyebrow>Prefer email or WhatsApp?</Eyebrow>
           <h3>We are happy to talk through your plans.</h3>
           <p><strong>Address</strong><br />{site.address}</p>
           <p><strong>Email</strong><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
-          <p><strong>Phone</strong><br /><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></p>
+          <p>
+            <strong>WhatsApp</strong><br />
+            <a href={whatsappHref(site.phone)} target="_blank" rel="noreferrer">
+              {site.phone} (Open WhatsApp)
+            </a>
+          </p>
         </div>
       </div>
     </section>
@@ -1429,42 +1509,35 @@ function QuoteCalculatorSection({ section }) {
                       `Notes: ${data.get('notes') || 'N/A'}`
                     ].join('\n\n');
 
-                    if (site.contactFormEndpoint) {
-                      setSubmitting(true);
-                      try {
-                        const res = await fetch(site.contactFormEndpoint, {
-                          method: 'POST',
-                          headers: { Accept: 'application/json' },
-                          body: JSON.stringify({
-                            name: data.get('name'),
-                            email: data.get('email'),
-                            company: data.get('company'),
-                            notes: data.get('notes'),
-                            service: selectedService.title,
-                            projectType: selectedType.title,
-                            addons: selectedAddons.map((a) => `${a.title} (+${formatCurrency(a.price, currency)})`),
-                            estimatedTotal: formatCurrency(total, currency)
-                          })
-                        });
-                        if (!res.ok) throw new Error('Submission failed');
-                        form.reset();
-                        setNote(`Proposal request sent for ${selectedType.title} (${formatCurrency(total, currency)}).`);
-                      } catch {
-                        setNote(`Could not submit online. Please email ${site.email} directly.`);
-                      } finally {
-                        setSubmitting(false);
-                      }
-                      return;
-                    }
+                    setSubmitting(true);
+                    try {
+                      const via = await submitLeadForm({
+                        site,
+                        payload: {
+                          name: String(data.get('name') || ''),
+                          email: String(data.get('email') || ''),
+                          company: String(data.get('company') || ''),
+                          notes: String(data.get('notes') || ''),
+                          service: selectedService.title,
+                          projectType: selectedType.title,
+                          addons: selectedAddons.map((a) => `${a.title} (+${formatCurrency(a.price, currency)})`),
+                          estimatedTotal: formatCurrency(total, currency)
+                        },
+                        mailtoSubject: `Quote request: ${selectedType.title} (${formatCurrency(total, currency)})`,
+                        mailtoBody: `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${breakdown}`
+                      });
 
-                    const subject = encodeURIComponent(
-                      `Quote request: ${selectedType.title} (${formatCurrency(total, currency)})`
-                    );
-                    const body = encodeURIComponent(
-                      `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${breakdown}`
-                    );
-                    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
-                    setNote('Your email app will open with your itemized Euro estimate.');
+                      if (via === 'mailto') {
+                        setNote('Your email app will open with your itemized Euro estimate.');
+                      } else {
+                        form.reset();
+                        setNote(`Quote request sent for ${selectedType.title} (${formatCurrency(total, currency)}) — we will reply soon!`);
+                      }
+                    } catch {
+                      setNote(`Could not submit online. Please email ${site.email} or message us on WhatsApp.`);
+                    } finally {
+                      setSubmitting(false);
+                    }
                   }}
                 >
                   <div className="calc-form-row">
@@ -1539,6 +1612,19 @@ function QuoteCalculatorSection({ section }) {
             <p className="calc-summary-note">
               Guide estimate in Euro (€). Final scope & fixed quote are confirmed after our kickoff chat.
             </p>
+            <a
+              className="calc-whatsapp-link"
+              href={whatsappHref(
+                site.phone,
+                selectedType
+                  ? `Hi Efritin Digital, I calculated ${selectedType.title} (${formatCurrency(total, currency)}) on your website and would like to discuss it.`
+                  : 'Hi Efritin Digital, I would like to discuss a project.'
+              )}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Chat on WhatsApp ({site.phone}) <Arrow />
+            </a>
           </aside>
         </div>
       </div>
@@ -1938,7 +2024,9 @@ function Footer() {
           <div className="footer-contact">
             <span>CONTACT</span>
             <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a>
+            <a href={whatsappHref(site.phone)} target="_blank" rel="noreferrer">
+              WhatsApp: {site.phone}
+            </a>
             <p>{site.address}</p>
           </div>
         </div>

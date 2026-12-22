@@ -821,6 +821,10 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
 .calc-summary-total span { color: rgba(255, 255, 255, .75); font-size: 14px; font-weight: 600; }
 .calc-summary-total strong { color: #fff; font-size: 36px; letter-spacing: -.04em; line-height: 1; }
 .calc-summary-note { margin: 14px 0 0; color: rgba(255, 255, 255, .55); font-size: 12px; line-height: 1.5; }
+.calc-whatsapp-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: #ff9a76; font-size: 14px; font-weight: 600; }
+.calc-whatsapp-link:hover { color: #fff; }
+.office-link { display: inline-flex; align-items: center; gap: 8px; color: var(--primary-dark); font-weight: 600; }
+.office-link:hover { text-decoration: underline; }
 
 @media (max-width: 1050px) {
   .calc-layout { grid-template-columns: 1fr; }

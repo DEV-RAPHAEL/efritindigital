@@ -521,7 +521,9 @@ export const SITE = {
   phone: '+44 (0)7366683331',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/efritindigitaluk/' },
-    { label: 'X', href: 'https://x.com/efritindigital' }
+    { label: 'X', href: 'https://x.com/efritindigital' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/efritin-digital/' },
+    { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61597606508615' }
   ],
   copyright: `© ${new Date().getFullYear()} Efritin Digital. All Rights Reserved.`
 };
