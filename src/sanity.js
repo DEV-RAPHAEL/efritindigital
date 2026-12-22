@@ -174,6 +174,22 @@ export function normalizeProject(raw = {}) {
   };
 }
 
+export function normalizeCalculator(raw, fallback) {
+  if (!raw) return fallback;
+  const clean = compact(raw);
+  const services = clean.services?.length
+    ? clean.services.map((svc, index) => {
+        const baseSvc = fallback.services?.[index] || {};
+        return {
+          ...baseSvc,
+          ...compact(svc),
+          icon: svc.iconUrl || svc.icon || baseSvc.icon || ''
+        };
+      })
+    : fallback.services;
+  return { ...fallback, ...clean, services };
+}
+
 export function normalizeSiteSettings(raw, fallbackSite, liveServices = []) {
   const clean = compact(raw || {});
   const merged = {
@@ -241,6 +257,13 @@ export const SITE_DATA_QUERY = `{
     name,
     role,
     quote
+  },
+  "calculator": *[_type == "calculatorConfig"][0]{
+    ...,
+    services[]{
+      ...,
+      "iconUrl": icon.asset->url
+    }
   }
 }`;
 

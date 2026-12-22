@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { SANITY } from './config.js';
-import { FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from './content.js';
+import { CALCULATOR, FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from './content.js';
 import {
   SITE_DATA_QUERY,
   buildRoutePageQuery,
   buildServicePageData,
   fetchSanityQuery,
+  normalizeCalculator,
   normalizePage,
   normalizePost,
   normalizeProject,
@@ -18,6 +19,7 @@ const ROUTES = [
   { path: '/', key: 'home', slug: 'home' },
   { path: '/about-us', key: 'about', slug: 'about-us' },
   { path: '/our-services', key: 'services', slug: 'our-services' },
+  { path: '/calculator', key: 'calculator', slug: 'calculator' },
   { path: '/case-studies', key: 'cases', slug: 'case-studies-01' },
   { path: '/news', key: 'news', slug: 'blog' },
   { path: '/contact', key: 'contact', slug: 'contact' }
@@ -34,7 +36,8 @@ const SiteContext = createContext({
   posts: INITIAL_POSTS,
   projects: INITIAL_PROJECTS,
   faqs: FAQS,
-  testimonials: TESTIMONIALS
+  testimonials: TESTIMONIALS,
+  calculator: CALCULATOR
 });
 
 function useSiteData() {
@@ -1213,6 +1216,336 @@ function CtaSection({ section }) {
   );
 }
 
+function formatCurrency(amount, currency = 'EUR') {
+  return new Intl.NumberFormat('en-IE', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0
+  }).format(Number(amount) || 0);
+}
+
+function QuoteCalculatorSection({ section }) {
+  const { site, calculator } = useSiteData();
+  const config = section?.services?.length ? section : calculator;
+  const serviceList = config.services || [];
+  const currency = config.currency || 'EUR';
+
+  const [step, setStep] = useState(1);
+  const [serviceId, setServiceId] = useState('');
+  const [typeId, setTypeId] = useState('');
+  const [addonIds, setAddonIds] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [note, setNote] = useState('');
+
+  const selectedService = serviceList.find((item) => item.id === serviceId) || null;
+  const selectedType = selectedService?.types?.find((item) => item.id === typeId) || null;
+  const selectedAddons = (selectedService?.addons || []).filter((item) => addonIds.includes(item.id));
+
+  const basePrice = selectedType?.price || 0;
+  const addonsTotal = selectedAddons.reduce((sum, item) => sum + (item.price || 0), 0);
+  const total = basePrice + addonsTotal;
+
+  const chooseService = (svc) => {
+    if (svc.id !== serviceId) {
+      setServiceId(svc.id);
+      setTypeId(svc.types?.[0]?.id || '');
+      setAddonIds([]);
+    }
+    setNote('');
+    setStep(2);
+  };
+
+  const toggleAddon = (id) => {
+    setAddonIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  const resetCalculator = () => {
+    setStep(1);
+    setServiceId('');
+    setTypeId('');
+    setAddonIds([]);
+    setNote('');
+  };
+
+  const steps = [
+    { num: 1, label: 'Service', unlocked: true },
+    { num: 2, label: 'Project Type', unlocked: Boolean(selectedService) },
+    { num: 3, label: 'Add-on Features', unlocked: Boolean(selectedService && selectedType) },
+    { num: 4, label: 'Estimate & Send', unlocked: Boolean(selectedService && selectedType) }
+  ];
+
+  return (
+    <section className="section calculator-section" id="cost-calculator">
+      <div className="container">
+        <div className="calculator-header" data-reveal="up">
+          <Eyebrow>{section?.eyebrow || config.eyebrow}</Eyebrow>
+          <Heading as="h2" text={section?.title || config.title} className="section-title" />
+          {(section?.body || config.body) && <p className="section-lead">{section?.body || config.body}</p>}
+        </div>
+
+        <nav className="calc-stepper" aria-label="Calculator steps">
+          {steps.map((item) => (
+            <button
+              key={item.num}
+              type="button"
+              disabled={!item.unlocked}
+              className={`calc-step-btn${step === item.num ? ' active' : ''}${step > item.num ? ' done' : ''}`}
+              onClick={() => item.unlocked && setStep(item.num)}
+            >
+              <span className="calc-step-num">{String(item.num).padStart(2, '0')}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="calc-layout">
+          <div className="calc-main" data-reveal="up">
+            {step === 1 && (
+              <div className="calc-panel">
+                <h3>Step 1: Select a service</h3>
+                <p className="calc-panel-sub">Click the service you need to configure your options and add-on features.</p>
+                <div className="calc-service-grid">
+                  {serviceList.map((svc) => (
+                    <button
+                      key={svc.id}
+                      type="button"
+                      className={`calc-choice-card${serviceId === svc.id ? ' selected' : ''}`}
+                      onClick={() => chooseService(svc)}
+                    >
+                      {svc.icon && <img className="calc-choice-icon" src={svc.icon} alt="" />}
+                      <div className="calc-choice-copy">
+                        <strong>{svc.title}</strong>
+                        <span>{svc.subtitle}</span>
+                        <small className="calc-from-price">
+                          From {formatCurrency(Math.min(...(svc.types || []).map((t) => t.price || 0)), currency)}
+                        </small>
+                      </div>
+                      <span className="calc-choice-arrow" aria-hidden="true">→</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {step === 2 && selectedService && (
+              <div className="calc-panel">
+                <h3>Step 2: {selectedService.typesLabel || `Choose your ${selectedService.title} type`}</h3>
+                <p className="calc-panel-sub">Pick the package that matches what you are building. You can add extra features in the next step.</p>
+                <div className="calc-type-grid">
+                  {(selectedService.types || []).map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`calc-type-card${typeId === option.id ? ' selected' : ''}`}
+                      onClick={() => setTypeId(option.id)}
+                    >
+                      <div className="calc-type-top">
+                        <div>
+                          {option.badge && <span className="calc-badge">{option.badge}</span>}
+                          <h4>{option.title}</h4>
+                        </div>
+                        <strong className="calc-price-tag">{formatCurrency(option.price, currency)}</strong>
+                      </div>
+                      <p>{option.description}</p>
+                      {option.includes?.length > 0 && (
+                        <ul className="calc-includes">
+                          {option.includes.map((inc) => <li key={inc}>✓ {inc}</li>)}
+                        </ul>
+                      )}
+                    </button>
+                  ))}
+                </div>
+                <div className="calc-actions">
+                  <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}>← Change service</button>
+                  <button type="button" className="btn" disabled={!selectedType} onClick={() => setStep(3)}>
+                    Continue to Add-ons <Arrow />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === 3 && selectedService && (
+              <div className="calc-panel">
+                <div className="calc-panel-head">
+                  <div>
+                    <h3>Step 3: Choose add-on features</h3>
+                    <p className="calc-panel-sub">Toggle any extra features you want included. Every add-on updates your Euro estimate live.</p>
+                  </div>
+                  {addonIds.length > 0 && (
+                    <button type="button" className="calc-clear-btn" onClick={() => setAddonIds([])}>
+                      Clear add-ons ({addonIds.length})
+                    </button>
+                  )}
+                </div>
+                <div className="calc-addon-grid">
+                  {(selectedService.addons || []).map((addon) => {
+                    const active = addonIds.includes(addon.id);
+                    return (
+                      <button
+                        key={addon.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`calc-addon-card${active ? ' selected' : ''}`}
+                        onClick={() => toggleAddon(addon.id)}
+                      >
+                        <div className="calc-addon-top">
+                          <span className="calc-checkbox" aria-hidden="true">{active ? '✓' : '+'}</span>
+                          <strong>{addon.title}</strong>
+                          <span className="calc-addon-price">+{formatCurrency(addon.price, currency)}</span>
+                        </div>
+                        <p>{addon.description}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="calc-actions">
+                  <button type="button" className="btn btn-ghost" onClick={() => setStep(2)}>← Back to type</button>
+                  <button type="button" className="btn" onClick={() => setStep(4)}>
+                    Review Estimate ({formatCurrency(total, currency)}) <Arrow />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === 4 && selectedService && selectedType && (
+              <div className="calc-panel">
+                <h3>Step 4: Request your tailored proposal</h3>
+                <p className="calc-panel-sub">Send us your selected configuration and we will follow up with a clear timeline and next steps.</p>
+                <form
+                  className="contact-form calc-form"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    const form = event.currentTarget;
+                    const data = new FormData(form);
+                    const addonsSummary = selectedAddons.length
+                      ? selectedAddons.map((a) => `- ${a.title}: +${formatCurrency(a.price, currency)}`).join('\n')
+                      : 'None selected';
+                    const breakdown = [
+                      `Service: ${selectedService.title}`,
+                      `Project Type: ${selectedType.title} (${formatCurrency(basePrice, currency)})`,
+                      `Add-ons:\n${addonsSummary}`,
+                      `Estimated Total: ${formatCurrency(total, currency)}`,
+                      `Company / Website: ${data.get('company') || 'N/A'}`,
+                      `Notes: ${data.get('notes') || 'N/A'}`
+                    ].join('\n\n');
+
+                    if (site.contactFormEndpoint) {
+                      setSubmitting(true);
+                      try {
+                        const res = await fetch(site.contactFormEndpoint, {
+                          method: 'POST',
+                          headers: { Accept: 'application/json' },
+                          body: JSON.stringify({
+                            name: data.get('name'),
+                            email: data.get('email'),
+                            company: data.get('company'),
+                            notes: data.get('notes'),
+                            service: selectedService.title,
+                            projectType: selectedType.title,
+                            addons: selectedAddons.map((a) => `${a.title} (+${formatCurrency(a.price, currency)})`),
+                            estimatedTotal: formatCurrency(total, currency)
+                          })
+                        });
+                        if (!res.ok) throw new Error('Submission failed');
+                        form.reset();
+                        setNote(`Proposal request sent for ${selectedType.title} (${formatCurrency(total, currency)}).`);
+                      } catch {
+                        setNote(`Could not submit online. Please email ${site.email} directly.`);
+                      } finally {
+                        setSubmitting(false);
+                      }
+                      return;
+                    }
+
+                    const subject = encodeURIComponent(
+                      `Quote request: ${selectedType.title} (${formatCurrency(total, currency)})`
+                    );
+                    const body = encodeURIComponent(
+                      `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${breakdown}`
+                    );
+                    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+                    setNote('Your email app will open with your itemized Euro estimate.');
+                  }}
+                >
+                  <div className="calc-form-row">
+                    <label>Your name<input name="name" autoComplete="name" required /></label>
+                    <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
+                  </div>
+                  <label>Business name or current website (optional)<input name="company" placeholder="e.g. Acme Ltd / https://..." /></label>
+                  <label>Project details or preferred timeline (optional)<textarea name="notes" rows="4" placeholder="Tell us about your goals, target launch date, or any specific features..." /></label>
+                  <div className="calc-actions">
+                    <button type="button" className="btn btn-ghost" onClick={() => setStep(3)}>← Edit add-ons</button>
+                    <button className="btn" type="submit" disabled={submitting}>
+                      {submitting ? 'Sending...' : `Send Quote Request (${formatCurrency(total, currency)})`} <Arrow />
+                    </button>
+                  </div>
+                  {note && <p className="form-note" role="status">{note}</p>}
+                </form>
+              </div>
+            )}
+          </div>
+
+          <aside className="calc-summary" aria-label="Estimated quote summary">
+            <div className="calc-summary-head">
+              <span className="service-sidebar-badge">Live estimate</span>
+              {selectedService && (
+                <button type="button" className="calc-reset-link" onClick={resetCalculator}>Start over</button>
+              )}
+            </div>
+            <h3>{selectedType ? selectedType.title : (selectedService ? selectedService.title : 'Your Project Quote')}</h3>
+
+            {!selectedService ? (
+              <p className="calc-summary-empty">Select a service on the left to choose your project type and add-on features.</p>
+            ) : (
+              <div className="calc-summary-lines">
+                <div className="calc-summary-line">
+                  <span>Service</span>
+                  <strong>{selectedService.title}</strong>
+                </div>
+                {selectedType && (
+                  <div className="calc-summary-line">
+                    <span>{selectedType.title}</span>
+                    <strong>{formatCurrency(basePrice, currency)}</strong>
+                  </div>
+                )}
+
+                {selectedAddons.length > 0 && (
+                  <div className="calc-summary-addons">
+                    <span className="calc-summary-subtitle">Add-on features ({selectedAddons.length})</span>
+                    {selectedAddons.map((addon) => (
+                      <div className="calc-summary-addon" key={addon.id}>
+                        <span>{addon.title}</span>
+                        <div>
+                          <strong>+{formatCurrency(addon.price, currency)}</strong>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${addon.title}`}
+                            onClick={() => toggleAddon(addon.id)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="calc-summary-total">
+              <span>Estimated Total</span>
+              <strong>{formatCurrency(total, currency)}</strong>
+            </div>
+            <p className="calc-summary-note">
+              Guide estimate in Euro (€). Final scope & fixed quote are confirmed after our kickoff chat.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const SECTION_RENDERERS = {
   hero: HeroSection,
   pageHero: PageHeroSection,
@@ -1233,6 +1566,7 @@ const SECTION_RENDERERS = {
   awards: AwardsSection,
   offices: OfficesSection,
   contactForm: ContactFormSection,
+  calculator: QuoteCalculatorSection,
   cta: CtaSection
 };
 
@@ -1661,7 +1995,8 @@ export default function App() {
     posts: INITIAL_POSTS,
     projects: INITIAL_PROJECTS,
     faqs: FAQS,
-    testimonials: TESTIMONIALS
+    testimonials: TESTIMONIALS,
+    calculator: CALCULATOR
   });
 
   useEffect(() => {
@@ -1677,6 +2012,7 @@ export default function App() {
         const liveFaqs = result.faqs?.length ? result.faqs : FAQS;
         const liveTestimonials = result.testimonials?.length ? result.testimonials : TESTIMONIALS;
         const liveSite = normalizeSiteSettings(result.settings, SITE, liveServices);
+        const liveCalculator = normalizeCalculator(result.calculator, CALCULATOR);
 
         setCmsState({
           site: liveSite,
@@ -1684,7 +2020,8 @@ export default function App() {
           posts: livePosts,
           projects: liveProjects,
           faqs: liveFaqs,
-          testimonials: liveTestimonials
+          testimonials: liveTestimonials,
+          calculator: liveCalculator
         });
       })
       .catch(() => {});

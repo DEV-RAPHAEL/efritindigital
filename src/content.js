@@ -350,6 +350,138 @@ export const TESTIMONIALS = [
   { quote: 'They have not only met our expectations but exceeded them in every project. We give a big thumbs up!', name: 'Andrew Doe', role: 'CEO of Rondu' }
 ];
 
+export const CALCULATOR = {
+  eyebrow: 'Project Cost Calculator',
+  title: 'Configure your service & see an instant Euro estimate',
+  body: 'Start by choosing the service you need, select the project type, and toggle any add-on features. Your total updates live in Euro (€).',
+  currency: 'EUR',
+  services: [
+    {
+      id: 'website',
+      title: 'Website Development',
+      subtitle: 'Business websites, e-commerce stores, LMS portals & SaaS apps',
+      icon: img('programming.svg'),
+      typesLabel: 'What kind of website do you need?',
+      types: [
+        {
+          id: 'business-website',
+          title: 'Business Website',
+          price: 755,
+          badge: 'Most Popular',
+          description: 'Professional multi-page company website built for clarity, trust, and enquiries.',
+          includes: ['Up to 5 custom pages', 'Mobile-responsive build', 'Enquiry form & SEO basics']
+        },
+        {
+          id: 'ecommerce',
+          title: 'Ecommerce',
+          price: 1350,
+          description: 'Online storefront with product catalogue, shopping cart, and secure checkout.',
+          includes: ['Product catalogue & filters', 'Cart & checkout flow', 'Order & stock management']
+        },
+        {
+          id: 'lms',
+          title: 'Learning Management System',
+          price: 1850,
+          description: 'Structured e-learning platform with courses, student logins, quizzes, and tracking.',
+          includes: ['Course & lesson builder', 'Student accounts & progress', 'Quizzes & certificates']
+        },
+        {
+          id: 'saas',
+          title: 'SAAS',
+          price: 2950,
+          description: 'Custom web application with user dashboards, authentication, and subscription billing.',
+          includes: ['Auth & role permissions', 'Custom user dashboard', 'API & subscription setup']
+        }
+      ],
+      addons: [
+        { id: 'extra-pages', title: 'Extra Pages Pack (+5 pages)', price: 120, description: 'Additional custom-designed service, landing, or team pages.' },
+        { id: 'booking-system', title: 'Online Booking & Calendar', price: 180, description: 'Appointment scheduling with automated email confirmations.' },
+        { id: 'payment-gateway', title: 'Payment Gateway (Stripe / PayPal)', price: 210, description: 'Accept one-off payments, deposits, or recurring plans.' },
+        { id: 'cms-blog', title: 'CMS & Blog Publishing (Sanity)', price: 160, description: 'Edit pages, services, and blog posts anytime without code.' },
+        { id: 'multi-language', title: 'Multi-Language Support', price: 240, description: 'Localised language switcher for international customers.' },
+        { id: 'seo-analytics', title: 'On-Page SEO & GA4 Analytics', price: 140, description: 'Metadata, XML sitemap, Search Console, and conversion tracking.' },
+        { id: 'live-chat', title: 'Live Chat / WhatsApp Integration', price: 75, description: 'Instant messaging widget connected directly to your team.' },
+        { id: 'speed-security', title: 'Speed & Security Hardening', price: 110, description: 'Asset optimisation, caching headers, and form spam protection.' },
+        { id: 'copywriting', title: 'Conversion Copywriting', price: 195, description: 'Clear, persuasive copy written for your core pages.' },
+        { id: 'priority-delivery', title: 'Priority Express Delivery', price: 250, description: 'Accelerated build sprint with dedicated priority turnaround.' }
+      ]
+    },
+    {
+      id: 'digital-marketing',
+      title: 'Digital Marketing',
+      subtitle: 'Local SEO, social growth & conversion-focused ad campaigns',
+      icon: img('digital.svg'),
+      typesLabel: 'Which marketing focus fits your goal?',
+      types: [
+        {
+          id: 'local-seo',
+          title: 'Local SEO & Visibility Starter',
+          price: 450,
+          badge: 'Best Value',
+          description: 'Strengthen local search rankings, Google Business Profile, and key service pages.',
+          includes: ['Google Business optimisation', 'Local keyword map', 'On-page SEO fixes']
+        },
+        {
+          id: 'social-growth',
+          title: 'Social & Content Growth',
+          price: 690,
+          description: 'Consistent branded messaging, content calendar, and targeted audience outreach.',
+          includes: ['Monthly content calendar', 'Custom post graphics', 'Performance summary']
+        },
+        {
+          id: 'paid-campaigns',
+          title: 'Full-Funnel Paid Campaigns',
+          price: 980,
+          description: 'Targeted Google & social ad campaigns engineered for qualified customer enquiries.',
+          includes: ['Campaign & ad-set build', 'Conversion tracking setup', 'Ongoing bid & copy tuning']
+        }
+      ],
+      addons: [
+        { id: 'landing-page', title: 'Dedicated Campaign Landing Page', price: 220, description: 'Focused offer page built to convert paid clicks.' },
+        { id: 'competitor-audit', title: 'Competitor & Keyword Deep-Dive', price: 130, description: 'Detailed benchmark report against local competitors.' },
+        { id: 'email-automation', title: 'Email Lead Nurturing Sequence', price: 175, description: 'Automated welcome and follow-up email templates.' },
+        { id: 'creative-pack', title: 'Ad Creative & Short Video Pack', price: 210, description: 'Custom static and short-form reel assets for campaigns.' }
+      ]
+    },
+    {
+      id: 'data-analysis',
+      title: 'Data Analysis',
+      subtitle: 'Clean spreadsheets, KPI dashboards & actionable business insight',
+      icon: img('pie-chart.svg'),
+      typesLabel: 'What kind of data support do you need?',
+      types: [
+        {
+          id: 'data-audit',
+          title: 'Data Cleanup & Audit',
+          price: 490,
+          badge: 'Quick Start',
+          description: 'Consolidate messy spreadsheets and exports into a single clean, reliable dataset.',
+          includes: ['Deduplication & formatting', 'Unified metric definitions', 'Plain-English findings brief']
+        },
+        {
+          id: 'kpi-dashboard',
+          title: 'KPI Dashboard & Reporting',
+          price: 850,
+          description: 'Visual dashboard tracking sales, enquiries, marketing ROI, and operational trends.',
+          includes: ['Interactive KPI views', 'Refreshable data pipeline', 'Team walkthrough session']
+        },
+        {
+          id: 'forecasting-pack',
+          title: 'Full Analytics & Forecasting',
+          price: 1450,
+          description: 'Multi-source analytics model covering retention, seasonality, and revenue projections.',
+          includes: ['Cross-platform data model', 'Trend & revenue forecast', 'Executive action roadmap']
+        }
+      ],
+      addons: [
+        { id: 'ga4-gtm', title: 'GA4 & Tag Manager Setup', price: 150, description: 'Accurate event and form-submission tracking on your site.' },
+        { id: 'crm-connector', title: 'CRM / E-Commerce Data Sync', price: 230, description: 'Connect Stripe, Shopify, or booking logs into your reports.' },
+        { id: 'monthly-review', title: 'Monthly Executive Review Call', price: 140, description: 'Guided walkthrough of numbers and next-step actions.' }
+      ]
+    }
+  ]
+};
+
 export const SITE = {
   brand: 'Efritin Digital',
   tagline: 'Your Digital Partner for Business Growth',
@@ -362,7 +494,10 @@ export const SITE = {
     {
       label: 'Services',
       href: '/our-services',
-      children: SERVICES.map(({ title, href }) => ({ label: title, href }))
+      children: [
+        ...SERVICES.map(({ title, href }) => ({ label: title, href })),
+        { label: 'Project Cost Calculator', href: '/calculator' }
+      ]
     },
     { label: 'About', href: '/about-us' },
     { label: 'Our Work', href: '/case-studies' },
@@ -372,6 +507,7 @@ export const SITE = {
   footerLinks: [
     { label: 'Home', href: '/' },
     { label: 'Services', href: '/our-services' },
+    { label: 'Cost calculator', href: '/calculator' },
     { label: 'About us', href: '/about-us' },
     { label: 'Our work', href: '/case-studies' },
     { label: 'Blog', href: '/news' },
@@ -512,7 +648,18 @@ export const PAGES = {
         ],
         images: [img('h4_linkshowcase_img1.jpg'), img('h4_linkshowcase_img2.jpg'), img('h4_linkshowcase_img3.jpg')]
       },
-      { type: 'cta', eyebrow: 'Ready to move forward?', title: 'Let’s find the right next step', body: 'Tell us what your business needs. We’ll discuss the options together.', href: '/contact', label: 'Request a consultation', newsletter: false }
+      { type: 'cta', eyebrow: 'Ready to move forward?', title: 'Let’s find the right next step', body: 'Want a quick Euro estimate first? Configure your project in our multi-step calculator.', href: '/calculator', label: 'Open Cost Calculator', newsletter: false }
+    ]
+  },
+
+  calculator: {
+    slug: 'calculator',
+    title: 'Website & Service Cost Calculator | Efritin Digital',
+    description: 'Estimate your Business Website, E-Commerce, LMS, SaaS, Digital Marketing, or Data Analysis project cost in Euro.',
+    sections: [
+      { type: 'pageHero', eyebrow: 'Home / Cost Calculator', title: 'Project cost calculator', body: 'Choose your service, select your website or project type, and add the features you need for an instant Euro estimate.' },
+      { type: 'calculator' },
+      { type: 'faq', eyebrow: 'Pricing FAQs', title: 'Questions about project quotes', items: FAQS.slice(0, 5) }
     ]
   },
 
@@ -553,13 +700,13 @@ export const PAGES = {
     title: 'Contact Efritin Digital',
     description: 'Tell Efritin Digital about your project and the next steps you have in mind.',
     sections: [
-      { type: 'pageHero', eyebrow: 'Home / Contact', title: 'Let’s talk about your project', body: 'Tell us what you’re looking to achieve. We’d be glad to discuss the next steps.' },
+      { type: 'pageHero', eyebrow: 'Home / Contact', title: 'Let’s talk about your project', body: 'Configure your service and add-ons below for an instant Euro estimate, or reach us directly.' },
+      { type: 'calculator' },
       {
         type: 'offices',
         eyebrow: 'Get in touch', title: 'We look forward to hearing about your project',
         items: [{ city: 'Efritin Digital', address: '13 Latham Road, Coventry CV5 6HR' }]
       },
-      { type: 'contactForm' },
       { type: 'cta', eyebrow: 'Prefer email?', title: 'Contact us directly', body: 'info@efritindigital.co.uk · +44 (0)7366683331', href: 'mailto:info@efritindigital.co.uk', label: 'Email Efritin Digital', newsletter: false }
     ]
   }

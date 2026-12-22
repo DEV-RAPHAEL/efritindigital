@@ -3,7 +3,7 @@ import { structureTool } from 'sanity/structure';
 import { visionTool } from '@sanity/vision';
 import { schemaTypes } from '../sanity/schemaTypes.js';
 
-const SINGLETON_TYPES = new Set(['siteSettings']);
+const SINGLETON_TYPES = new Set(['siteSettings', 'calculatorConfig']);
 
 export default defineConfig({
   name: 'default',
@@ -23,6 +23,14 @@ export default defineConfig({
                 S.document()
                   .schemaType('siteSettings')
                   .documentId('siteSettings')
+              ),
+            S.listItem()
+              .title('Pricing Calculator')
+              .id('calculatorConfig')
+              .child(
+                S.document()
+                  .schemaType('calculatorConfig')
+                  .documentId('calculatorConfig')
               ),
             S.divider(),
             ...S.documentTypeListItems().filter(

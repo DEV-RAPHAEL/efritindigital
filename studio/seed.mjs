@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getCliClient } from 'sanity/cli';
-import { FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from '../src/content.js';
+import { CALCULATOR, FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from '../src/content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, '..', 'public');
@@ -273,7 +273,50 @@ async function run() {
   }
   console.log(`✓ ${TESTIMONIALS.length} testimonials`);
 
-  // 7. Route pages
+  // 7. Calculator configuration singleton
+  const calcServices = [];
+  for (let i = 0; i < CALCULATOR.services.length; i += 1) {
+    const svc = CALCULATOR.services[i];
+    calcServices.push({
+      _type: 'calculatorService',
+      _key: key('csvc', i),
+      id: svc.id,
+      title: svc.title,
+      subtitle: svc.subtitle,
+      icon: await toImageField(svc.icon),
+      typesLabel: svc.typesLabel,
+      types: (svc.types || []).map((t, j) => ({
+        _type: 'calculatorOption',
+        _key: key('ctype', j),
+        id: t.id,
+        title: t.title,
+        price: t.price,
+        ...(t.badge ? { badge: t.badge } : {}),
+        description: t.description,
+        includes: t.includes || []
+      })),
+      addons: (svc.addons || []).map((a, j) => ({
+        _type: 'calculatorAddon',
+        _key: key('cadd', j),
+        id: a.id,
+        title: a.title,
+        price: a.price,
+        description: a.description
+      }))
+    });
+  }
+  await client.createOrReplace({
+    _id: 'calculatorConfig',
+    _type: 'calculatorConfig',
+    eyebrow: CALCULATOR.eyebrow,
+    title: CALCULATOR.title,
+    body: CALCULATOR.body,
+    currency: CALCULATOR.currency,
+    services: calcServices
+  });
+  console.log('✓ calculatorConfig');
+
+  // 8. Route pages
   for (const page of Object.values(PAGES)) {
     const sections = await Promise.all((page.sections || []).map((sec, i) => mapSection(sec, i)));
     await client.createOrReplace({

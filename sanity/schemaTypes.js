@@ -98,6 +98,7 @@ const contentSection = {
           { title: 'Awards', value: 'awards' },
           { title: 'Offices', value: 'offices' },
           { title: 'Contact form', value: 'contactForm' },
+          { title: 'Project cost calculator', value: 'calculator' },
           { title: 'CTA', value: 'cta' }
         ]
       }
@@ -300,9 +301,76 @@ export const routePage = {
   preview: { select: { title: 'title', subtitle: 'slug.current' } }
 };
 
-export const sectionTypes = [contentSection, contentItem, navItem, navSubItem];
+const calculatorOption = {
+  name: 'calculatorOption',
+  title: 'Calculator project type',
+  type: 'object',
+  fields: [
+    { name: 'id', title: 'Option ID', type: 'string' },
+    { name: 'title', title: 'Type title', type: 'string' },
+    { name: 'price', title: 'Base price (EUR)', type: 'number' },
+    { name: 'badge', title: 'Badge (optional)', type: 'string' },
+    { name: 'description', title: 'Description', type: 'text' },
+    { name: 'includes', title: 'Included highlights', type: 'array', of: [{ type: 'string' }] }
+  ],
+  preview: { select: { title: 'title', subtitle: 'price' } }
+};
+
+const calculatorAddon = {
+  name: 'calculatorAddon',
+  title: 'Calculator add-on feature',
+  type: 'object',
+  fields: [
+    { name: 'id', title: 'Add-on ID', type: 'string' },
+    { name: 'title', title: 'Feature title', type: 'string' },
+    { name: 'price', title: 'Add-on price (EUR)', type: 'number' },
+    { name: 'description', title: 'Description', type: 'text' }
+  ],
+  preview: { select: { title: 'title', subtitle: 'price' } }
+};
+
+const calculatorService = {
+  name: 'calculatorService',
+  title: 'Calculator service',
+  type: 'object',
+  fields: [
+    { name: 'id', title: 'Service ID', type: 'string' },
+    { name: 'title', title: 'Service title', type: 'string' },
+    { name: 'subtitle', title: 'Subtitle', type: 'string' },
+    { name: 'icon', title: 'Icon', type: 'image' },
+    { name: 'typesLabel', title: 'Step 2 question heading', type: 'string' },
+    { name: 'types', title: 'Project types', type: 'array', of: [calculatorOption] },
+    { name: 'addons', title: 'Add-on features', type: 'array', of: [calculatorAddon] }
+  ],
+  preview: { select: { title: 'title', subtitle: 'subtitle' } }
+};
+
+export const calculatorConfig = {
+  name: 'calculatorConfig',
+  title: 'Pricing Calculator',
+  type: 'document',
+  fields: [
+    { name: 'eyebrow', title: 'Eyebrow', type: 'string' },
+    { name: 'title', title: 'Heading', type: 'string' },
+    { name: 'body', title: 'Intro copy', type: 'text' },
+    { name: 'currency', title: 'Currency code (e.g. EUR)', type: 'string', initialValue: 'EUR' },
+    { name: 'services', title: 'Services & pricing', type: 'array', of: [calculatorService] }
+  ],
+  preview: { select: { title: 'title', subtitle: 'currency' } }
+};
+
+export const sectionTypes = [
+  contentSection,
+  contentItem,
+  navItem,
+  navSubItem,
+  calculatorService,
+  calculatorOption,
+  calculatorAddon
+];
 export const schemaTypes = [
   siteSettings,
+  calculatorConfig,
   routePage,
   service,
   post,
