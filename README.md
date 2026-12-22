@@ -47,6 +47,6 @@ In Sanity Manage → API → CORS Origins, add any custom production domain with
 
 Motions are CSS/IntersectionObserver based: scroll-reveal variants (up/left/right/scale), staggered cards, floating hero shapes and animated stat counters. All motion respects `prefers-reduced-motion`.
 
-The contact and newsletter forms are visual only — connect them to Formspree, PHP, or your own endpoint to receive submissions.
+The contact and quote calculator forms automatically try `/contact.php` (PHP `mail()` for cPanel/Apache hosting), then Netlify Forms (`quote-request` in `index.html`) when deployed on Netlify, or `SANITY` `siteSettings.contactFormEndpoint` if configured, falling back to `mailto:` locally.
 
 Images are copies of the ThemeForest demo assets for local development. They are demo placeholders: replace them with licensed images before launch.
