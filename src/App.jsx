@@ -69,6 +69,14 @@ function Arrow() {
   return <span aria-hidden="true">→</span>;
 }
 
+function WhatsAppIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.59.82 2.02.89 2.16.07.14.12.31.02.5-.1.2-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.2-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.14.48.22.55.34.07.12.07.69-.17 1.37z" />
+    </svg>
+  );
+}
+
 function whatsappHref(phone = '', text = 'Hi Efritin Digital, I would like to discuss a project.') {
   const digits = String(phone).replace(/\(0\)/g, '').replace(/\D/g, '');
   if (!digits) return '#';
@@ -1234,6 +1242,7 @@ function CtaSection({ section }) {
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
   const isImageCta = Boolean(section.backgroundImage);
+  const isDirectContact = section.variant === 'directContact' || section.title === 'Contact us directly';
 
   return (
     <section className={`section cta-section${isImageCta ? ' about-cta' : ''}`}>
@@ -1243,16 +1252,38 @@ function CtaSection({ section }) {
           data-reveal="up"
           style={isImageCta ? { backgroundImage: `linear-gradient(rgba(25, 27, 38, .66), rgba(25, 27, 38, .66)), url("${section.backgroundImage}")` } : undefined}
         >
-          <div>
-            <Eyebrow>{section.eyebrow}</Eyebrow>
-            <Heading as="h2" text={section.title} />
-            {section.body && <p>{section.body}</p>}
-            {section.href && (
-              <SmartLink className="btn" href={section.href}>
-                {section.label || 'Get in touch'} <Arrow />
-              </SmartLink>
-            )}
-          </div>
+          {isDirectContact ? (
+            <div className="cta-direct-stack">
+              <Heading as="h2" text={section.title} />
+              <div className="cta-direct-whatsapp">
+                <a
+                  className="btn btn-whatsapp"
+                  href={whatsappHref(site.phone)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <WhatsAppIcon /> Chat on WhatsApp
+                </a>
+              </div>
+              <div className="cta-direct-email">
+                <Eyebrow>{section.eyebrow || 'Prefer email?'}</Eyebrow>
+                <SmartLink className="btn" href={section.href || `mailto:${site.email}`}>
+                  {section.label || 'Email Efritin Digital'} <Arrow />
+                </SmartLink>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <Eyebrow>{section.eyebrow}</Eyebrow>
+              <Heading as="h2" text={section.title} />
+              {section.body && <p>{section.body}</p>}
+              {section.href && (
+                <SmartLink className="btn" href={section.href}>
+                  {section.label || 'Get in touch'} <Arrow />
+                </SmartLink>
+              )}
+            </div>
+          )}
           {section.newsletter !== false && (
             <div className="cta-newsletter">
               <h3>{section.newsletter || 'Get the latest inspiration & insights'}</h3>

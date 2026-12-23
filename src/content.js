@@ -162,7 +162,7 @@ export const SERVICES = [
       { title: 'What kind of data can you work with?', body: 'We work with spreadsheets, CSV exports, website and marketing analytics, booking logs and CRM or e-commerce data.' },
       { title: 'Do we need expensive BI software?', body: 'Not necessarily. We match the reporting format to your team—whether that is a clean dashboard, automated spreadsheet or executive summary.' },
       { title: 'Can you help if our data is currently disorganised?', body: 'Yes. Cleaning and structuring inconsistent records is one of the first steps we handle.' },
-      { title: 'Is our business data kept confidential?', body: 'Yes. We treat all client records strictly confidentially and work only with the data needed for your project.' }
+      { title: 'Is our business data kept confidential?', body: 'Yes. We treat all client records strictly confidential and work only with the data needed for your project.' }
     ],
     bottomCtaEyebrow: 'Make smarter decisions',
     bottomCtaTitle: 'Turn your business data into clarity',
@@ -173,82 +173,62 @@ export const SERVICES = [
 
 export const PROJECTS = [
   {
-    slug: 'man-with-a-van-manchester',
+    slug: 'merryhub360',
     order: 1,
     featuredOnHome: true,
-    title: 'Man with a Van Manchester',
-    category: 'Web Design',
-    client: 'Man with a Van Manchester',
+    title: 'Merryhub360',
+    category: 'Digital Marketing',
+    client: 'Merryhub360',
     year: '2025',
-    image: img('project_15-1024x768.jpg'),
-    href: '/case-studies/man-with-a-van-manchester',
-    summary: 'A conversion-focused local service website built to make booking enquiries fast on mobile.',
-    challenge: 'Customers looking for local removals often browse from a mobile phone and want quick pricing clarity and an immediate way to request a quote.',
-    solution: 'We restructured the site around clear service options, trust signals, local coverage details, and streamlined quote enquiry calls to action.',
+    image: img('project_12-1024x731.jpg'),
+    href: '/case-studies/merryhub360',
+    summary: 'Targeted digital marketing and audience positioning to grow reach, engagement, and qualified enquiries.',
+    challenge: 'Building consistent visibility and turning online attention into measurable customer enquiries required a clearer channel strategy.',
+    solution: 'We structured focused campaigns, aligned messaging across channels, and tracked performance around reach and enquiry growth.',
     results: [
-      'Clearer service breakdown for residential and commercial moves',
-      'Mobile-first layout designed for fast quote enquiries',
-      'Clean local SEO structure across Greater Manchester service areas'
+      'Consistent brand messaging across core digital channels',
+      'Improved campaign visibility and qualified audience reach',
+      'Clear monthly reporting on engagement and enquiry drivers'
     ],
-    servicesUsed: ['Web Design & Development', 'Local SEO']
+    servicesUsed: ['Digital Marketing', 'Campaign Strategy']
   },
   {
     slug: 'hairniluxe',
     order: 2,
     featuredOnHome: true,
     title: 'Hairniluxe',
-    category: 'Digital Marketing',
+    category: 'Web Design',
     client: 'Hairniluxe',
     year: '2025',
     image: img('project_14-1024x768.jpg'),
     href: '/case-studies/hairniluxe',
-    summary: 'Targeted digital marketing and social positioning to grow brand awareness and product demand.',
-    challenge: 'Standing out in a crowded beauty market required consistent creative messaging and clearer campaign tracking across social channels.',
-    solution: 'We aligned content pillars, refined audience targeting, and introduced structured reporting around reach, clicks and customer enquiries.',
+    summary: 'A polished, mobile-friendly website designed to showcase products clearly and make enquiries effortless.',
+    challenge: 'Visitors needed a fast, trustworthy browsing experience that reflected the brand aesthetic and worked smoothly on mobile devices.',
+    solution: 'We crafted a clean responsive website layout with intuitive navigation, focused product presentation, and clear calls to action.',
     results: [
-      'Consistent campaign messaging across core social channels',
-      'Clearer visibility of top-performing product promotions',
-      'Actionable monthly reporting to guide ad spend'
+      'Refined brand presentation across desktop and mobile screens',
+      'Streamlined navigation guiding customers to key offers',
+      'Optimised page performance and on-page SEO foundations'
     ],
-    servicesUsed: ['Digital Marketing', 'Campaign Analytics']
+    servicesUsed: ['Web Design & Development', 'UX Planning']
   },
   {
     slug: 'seis-collection',
     order: 3,
     featuredOnHome: true,
     title: 'Seis Collection',
-    category: 'Web Design',
+    category: 'Data Analysis',
     client: 'Seis Collection',
     year: '2025',
     image: img('project_13-1024x736.jpg'),
     href: '/case-studies/seis-collection',
-    summary: 'A clean, modern storefront experience showcasing products with effortless navigation.',
-    challenge: 'Visitors needed a fast, distraction-free browsing flow that reflected the brand aesthetic and worked smoothly on mobile devices.',
-    solution: 'We designed an editorial product showcase with intuitive category navigation, fast-loading imagery and clear purchase pathways.',
+    summary: 'Structured performance reporting turning sales, traffic, and customer logs into clear business insights.',
+    challenge: 'Reviewing product performance and customer trends across separate exports made regular decision-making slow.',
+    solution: 'We cleaned and consolidated key records into clear visual KPI summaries highlighting top-performing items and demand patterns.',
     results: [
-      'Refined visual presentation aligned with brand identity',
-      'Simplified product discovery across desktop and mobile',
-      'Optimised page performance and metadata structure'
-    ],
-    servicesUsed: ['Web Design & Development', 'UX Planning']
-  },
-  {
-    slug: 'merryhub360',
-    order: 4,
-    featuredOnHome: true,
-    title: 'Merryhub360',
-    category: 'Data Analysis',
-    client: 'Merryhub360',
-    year: '2025',
-    image: img('project_12-1024x731.jpg'),
-    href: '/case-studies/merryhub360',
-    summary: 'Structured performance reporting turning operational and customer logs into clear KPIs.',
-    challenge: 'Tracking activity across multiple exports and spreadsheets made weekly performance reviews slow and inconsistent.',
-    solution: 'We consolidated raw data sources, standardised metrics, and built clear visual summaries highlighting trends and actionable next steps.',
-    results: [
-      'Single source of truth replacing manual weekly spreadsheet merges',
-      'Clear visibility of customer trends and operational bottlenecks',
-      'Faster leadership review with plain-English KPI summaries'
+      'Unified reporting replacing manual spreadsheet checks',
+      'Clear visibility of best-selling products and seasonal trends',
+      'Actionable insights to guide stock and marketing decisions'
     ],
     servicesUsed: ['Data Analysis', 'KPI Reporting']
   }
@@ -709,7 +689,15 @@ export const PAGES = {
         eyebrow: 'Get in touch', title: 'We look forward to hearing about your project',
         items: [{ city: 'Address', address: '13 Latham Road, Coventry CV5 6HR' }]
       },
-      { type: 'cta', eyebrow: 'Prefer email?', title: 'Contact us directly', body: 'info@efritindigital.co.uk · +44 (0)7366683331', href: 'mailto:info@efritindigital.co.uk', label: 'Email Efritin Digital', newsletter: false }
+      {
+        type: 'cta',
+        variant: 'directContact',
+        eyebrow: 'Prefer email?',
+        title: 'Contact us directly',
+        href: 'mailto:info@efritindigital.co.uk',
+        label: 'Email Efritin Digital',
+        newsletter: false
+      }
     ]
   }
 };

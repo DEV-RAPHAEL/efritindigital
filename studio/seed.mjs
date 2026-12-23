@@ -228,7 +228,15 @@ async function run() {
     console.log(`✓ post: ${post.slug}`);
   }
 
-  // 4. Case studies / projects
+  // 4. Case studies / projects (keep synced to PROJECTS)
+  const keepProjectIds = new Set(PROJECTS.map((p) => `project-${p.slug}`));
+  const existingProjects = await client.fetch('*[_type == "project"]._id');
+  for (const id of existingProjects) {
+    if (!keepProjectIds.has(id)) {
+      await client.delete(id);
+      console.log(`- deleted stale project: ${id}`);
+    }
+  }
   for (const proj of PROJECTS) {
     await client.createOrReplace({
       _id: `project-${proj.slug}`,
