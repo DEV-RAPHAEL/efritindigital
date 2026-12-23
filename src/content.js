@@ -203,6 +203,8 @@ export const PROJECTS = [
     client: 'Hairniluxe',
     year: '2025',
     image: img('project_14-1024x768.jpg'),
+    liveUrl: 'https://hairniluxe.com',
+    embedUrl: 'https://hairniluxe.com',
     href: '/case-studies/hairniluxe',
     summary: 'A polished, mobile-friendly website designed to showcase products clearly and make enquiries effortless.',
     challenge: 'Visitors needed a fast, trustworthy browsing experience that reflected the brand aesthetic and worked smoothly on mobile devices.',

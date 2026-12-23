@@ -259,7 +259,9 @@ async function run() {
       challenge: proj.challenge,
       solution: proj.solution,
       results: proj.results || [],
-      servicesUsed: proj.servicesUsed || []
+      servicesUsed: proj.servicesUsed || [],
+      ...(proj.liveUrl ? { liveUrl: proj.liveUrl } : {}),
+      ...(proj.embedUrl ? { embedUrl: proj.embedUrl } : {})
     });
     console.log(`✓ project: ${proj.slug}`);
   }

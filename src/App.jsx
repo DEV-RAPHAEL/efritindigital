@@ -1930,9 +1930,11 @@ function PostDetailPage() {
 function CaseStudyDetailPage() {
   const { slug } = useParams();
   const { projects } = useSiteData();
+  const [previewDevice, setPreviewDevice] = useState('desktop');
 
   useEffect(() => {
     scrollToTop();
+    setPreviewDevice('desktop');
   }, [slug]);
 
   const project = projects.find((item) => item.slug === slug);
@@ -1964,11 +1966,48 @@ function CaseStudyDetailPage() {
             {project.servicesUsed?.length > 0 && <div><span>Scope</span><strong>{project.servicesUsed.join(', ')}</strong></div>}
           </div>
 
-          {project.image && (
+          {project.embedUrl ? (
+            <div className="case-embed-wrap" data-reveal="up">
+              <div className="case-embed-bar">
+                <div className="case-embed-dots" aria-hidden="true">
+                  <span /><span /><span />
+                </div>
+                <span className="case-embed-url">{project.embedUrl.replace(/^https?:\/\//, '')}</span>
+                <div className="case-embed-controls">
+                  <button
+                    type="button"
+                    className={`case-embed-toggle${previewDevice === 'desktop' ? ' active' : ''}`}
+                    onClick={() => setPreviewDevice('desktop')}
+                  >
+                    Desktop
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-embed-toggle${previewDevice === 'mobile' ? ' active' : ''}`}
+                    onClick={() => setPreviewDevice('mobile')}
+                  >
+                    Mobile
+                  </button>
+                  <a className="case-embed-open" href={project.liveUrl || project.embedUrl} target="_blank" rel="noreferrer">
+                    Open site ↗
+                  </a>
+                </div>
+              </div>
+              <div className={`case-embed-viewport${previewDevice === 'mobile' ? ' is-mobile' : ''}`}>
+                <iframe
+                  src={project.embedUrl}
+                  title={`${project.title} live website`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+              <p className="case-embed-caption">Scroll inside the frame above to explore the live {project.title} website.</p>
+            </div>
+          ) : project.image ? (
             <div className="case-cover" data-reveal="up">
               <img src={project.image} alt={project.title} />
             </div>
-          )}
+          ) : null}
 
           <div className="case-story-grid">
             {project.challenge && (
