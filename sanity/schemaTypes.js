@@ -256,7 +256,9 @@ export const project = {
     { name: 'results', title: 'Key outcomes / results', type: 'array', of: [{ type: 'string' }] },
     { name: 'servicesUsed', title: 'Services provided', type: 'array', of: [{ type: 'string' }] },
     { name: 'liveUrl', title: 'Live website URL (optional)', type: 'url' },
-    { name: 'embedUrl', title: 'Scrollable website embed URL (optional)', type: 'url' }
+    { name: 'previewDesktop', title: 'Scrollable website preview — Desktop (optional)', type: 'image', options: { hotspot: true } },
+    { name: 'previewMobile', title: 'Scrollable website preview — Mobile (optional)', type: 'image', options: { hotspot: true } },
+    { name: 'embedUrl', title: 'Live iframe embed URL (only if target site allows framing)', type: 'url' }
   ],
   orderings: [{ title: 'Display order', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],
   preview: { select: { title: 'title', subtitle: 'category', media: 'image' } }

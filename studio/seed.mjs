@@ -254,6 +254,8 @@ async function run() {
       year: proj.year,
       featuredOnHome: proj.featuredOnHome,
       image: await toImageField(proj.image),
+      ...(proj.previewDesktop ? { previewDesktop: await toImageField(proj.previewDesktop) } : {}),
+      ...(proj.previewMobile ? { previewMobile: await toImageField(proj.previewMobile) } : {}),
       ...(gallery.length ? { gallery } : {}),
       summary: proj.summary,
       challenge: proj.challenge,

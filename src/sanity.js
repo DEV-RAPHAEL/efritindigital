@@ -165,12 +165,16 @@ export function normalizeProject(raw = {}) {
   const slug = clean.slug?.current || clean.slug || '';
   const image = clean.imageUrl || clean.image || '';
   const logo = clean.logoUrl || clean.logo || '';
+  const previewDesktop = clean.previewDesktopUrl || clean.previewDesktop || '';
+  const previewMobile = clean.previewMobileUrl || clean.previewMobile || '';
   const gallery = clean.galleryUrls?.length ? clean.galleryUrls : (clean.gallery || []);
   return {
     ...clean,
     slug,
     image,
     logo,
+    previewDesktop,
+    previewMobile,
     gallery,
     href: slug ? `/case-studies/${slug}` : (clean.href || '/case-studies')
   };
@@ -249,6 +253,8 @@ export const SITE_DATA_QUERY = `{
     "slug": slug.current,
     "imageUrl": image.asset->url,
     "logoUrl": logo.asset->url,
+    "previewDesktopUrl": previewDesktop.asset->url,
+    "previewMobileUrl": previewMobile.asset->url,
     "galleryUrls": gallery[].asset->url
   },
   "faqs": *[_type == "faqItem"] | order(order asc, _createdAt asc){

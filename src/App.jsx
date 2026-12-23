@@ -1931,11 +1931,17 @@ function CaseStudyDetailPage() {
   const { slug } = useParams();
   const { projects } = useSiteData();
   const [previewDevice, setPreviewDevice] = useState('desktop');
+  const viewportRef = useRef(null);
 
   useEffect(() => {
     scrollToTop();
     setPreviewDevice('desktop');
   }, [slug]);
+
+  const switchPreview = (device) => {
+    setPreviewDevice(device);
+    viewportRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const project = projects.find((item) => item.slug === slug);
   const others = projects.filter((item) => item.slug !== slug).slice(0, 3);
@@ -1966,42 +1972,61 @@ function CaseStudyDetailPage() {
             {project.servicesUsed?.length > 0 && <div><span>Scope</span><strong>{project.servicesUsed.join(', ')}</strong></div>}
           </div>
 
-          {project.embedUrl ? (
+          {(project.previewDesktop || project.embedUrl) ? (
             <div className="case-embed-wrap" data-reveal="up">
               <div className="case-embed-bar">
                 <div className="case-embed-dots" aria-hidden="true">
                   <span /><span /><span />
                 </div>
-                <span className="case-embed-url">{project.embedUrl.replace(/^https?:\/\//, '')}</span>
+                <span className="case-embed-url">
+                  {(project.liveUrl || project.embedUrl || '').replace(/^https?:\/\//, '')}
+                </span>
                 <div className="case-embed-controls">
                   <button
                     type="button"
                     className={`case-embed-toggle${previewDevice === 'desktop' ? ' active' : ''}`}
-                    onClick={() => setPreviewDevice('desktop')}
+                    onClick={() => switchPreview('desktop')}
                   >
                     Desktop
                   </button>
                   <button
                     type="button"
                     className={`case-embed-toggle${previewDevice === 'mobile' ? ' active' : ''}`}
-                    onClick={() => setPreviewDevice('mobile')}
+                    onClick={() => switchPreview('mobile')}
                   >
                     Mobile
                   </button>
-                  <a className="case-embed-open" href={project.liveUrl || project.embedUrl} target="_blank" rel="noreferrer">
-                    Open site ↗
-                  </a>
+                  {(project.liveUrl || project.embedUrl) && (
+                    <a className="case-embed-open" href={project.liveUrl || project.embedUrl} target="_blank" rel="noreferrer">
+                      Open site ↗
+                    </a>
+                  )}
                 </div>
               </div>
-              <div className={`case-embed-viewport${previewDevice === 'mobile' ? ' is-mobile' : ''}`}>
-                <iframe
-                  src={project.embedUrl}
-                  title={`${project.title} live website`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+              <div
+                ref={viewportRef}
+                className={`case-embed-viewport${project.previewDesktop ? ' is-scrollable' : ''}${previewDevice === 'mobile' ? ' is-mobile' : ''}`}
+                tabIndex={0}
+                aria-label={`${project.title} scrollable website preview`}
+              >
+                {project.previewDesktop ? (
+                  <img
+                    className="case-embed-scroll-img"
+                    src={previewDevice === 'mobile' && project.previewMobile ? project.previewMobile : project.previewDesktop}
+                    alt={`${project.title} website (${previewDevice} view)`}
+                  />
+                ) : (
+                  <iframe
+                    src={project.embedUrl}
+                    title={`${project.title} live website`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                )}
               </div>
-              <p className="case-embed-caption">Scroll inside the frame above to explore the live {project.title} website.</p>
+              <p className="case-embed-caption">
+                Scroll inside the preview window above to browse the {project.title} website, or click Open site to shop live.
+              </p>
             </div>
           ) : project.image ? (
             <div className="case-cover" data-reveal="up">
