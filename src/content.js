@@ -180,17 +180,19 @@ export const PROJECTS = [
     category: 'Digital Marketing',
     client: 'Merryhub360',
     year: '2025',
-    image: img('project_12-1024x731.jpg'),
+    image: img('merryhub360.jpg'),
+    gallery: [img('merryhub360-insights.jpg')],
     href: '/case-studies/merryhub360',
-    summary: 'Targeted digital marketing and audience positioning to grow reach, engagement, and qualified enquiries.',
-    challenge: 'Building consistent visibility and turning online attention into measurable customer enquiries required a clearer channel strategy.',
-    solution: 'We structured focused campaigns, aligned messaging across channels, and tracked performance around reach and enquiry growth.',
+    summary: 'Growing Merryhub360 to 140,000+ followers, 2M+ engagements, and 14M+ views to achieve Facebook monetization.',
+    challenge: 'Increased visibility and audience growth towards meeting Facebook monetization eligibility requirements.',
+    solution: 'We ran follower acquisition campaigns to grow the page audience and implemented engagement campaigns to encourage reactions, comments and shares.',
     results: [
-      'Consistent brand messaging across core digital channels',
-      'Improved campaign visibility and qualified audience reach',
-      'Clear monthly reporting on engagement and enquiry drivers'
+      'Total followers gained: 140,000 followers',
+      'Engagements generated: 2 million+ engagements',
+      'Total views: 14 million+',
+      'Monetization eligibility status: Monetized'
     ],
-    servicesUsed: ['Digital Marketing', 'Campaign Strategy']
+    servicesUsed: ['Digital Marketing', 'Follower Acquisition', 'Engagement Campaigns']
   },
   {
     slug: 'hairniluxe',

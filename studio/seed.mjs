@@ -238,6 +238,11 @@ async function run() {
     }
   }
   for (const proj of PROJECTS) {
+    const gallery = proj.gallery?.length
+      ? (await Promise.all(proj.gallery.map((src) => toImageField(src))))
+          .filter(Boolean)
+          .map((item, idx) => ({ ...item, _key: key('pgal', idx) }))
+      : [];
     await client.createOrReplace({
       _id: `project-${proj.slug}`,
       _type: 'project',
@@ -249,6 +254,7 @@ async function run() {
       year: proj.year,
       featuredOnHome: proj.featuredOnHome,
       image: await toImageField(proj.image),
+      ...(gallery.length ? { gallery } : {}),
       summary: proj.summary,
       challenge: proj.challenge,
       solution: proj.solution,

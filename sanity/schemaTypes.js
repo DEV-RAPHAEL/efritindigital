@@ -249,6 +249,7 @@ export const project = {
     { name: 'featuredOnHome', title: 'Show on Home', type: 'boolean', initialValue: true },
     { name: 'image', title: 'Cover image', type: 'image', options: { hotspot: true } },
     { name: 'logo', title: 'Client logo (optional)', type: 'image' },
+    { name: 'gallery', title: 'Results / proof gallery', type: 'array', of: [{ type: 'image', options: { hotspot: true } }] },
     { name: 'summary', title: 'Short summary', type: 'text' },
     { name: 'challenge', title: 'The challenge', type: 'text' },
     { name: 'solution', title: 'What we delivered', type: 'text' },

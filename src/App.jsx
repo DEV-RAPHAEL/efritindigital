@@ -2001,6 +2001,19 @@ function CaseStudyDetailPage() {
             </div>
           )}
 
+          {project.gallery?.length > 0 && (
+            <div className="service-detail-block" data-reveal="up">
+              <h3>Performance insights</h3>
+              <div className="case-gallery">
+                {project.gallery.map((src, index) => (
+                  <figure className="case-gallery-item" key={index}>
+                    <img src={src} alt={`${project.title} performance insights ${index + 1}`} />
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="case-actions">
             <SmartLink className="text-link" href="/case-studies">
               Back to all work <Arrow />
