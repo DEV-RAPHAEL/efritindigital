@@ -308,7 +308,7 @@ const calculatorOption = {
   fields: [
     { name: 'id', title: 'Option ID', type: 'string' },
     { name: 'title', title: 'Type title', type: 'string' },
-    { name: 'price', title: 'Base price (EUR)', type: 'number' },
+    { name: 'price', title: 'Base price (GBP)', type: 'number' },
     { name: 'badge', title: 'Badge (optional)', type: 'string' },
     { name: 'description', title: 'Description', type: 'text' },
     { name: 'includes', title: 'Included highlights', type: 'array', of: [{ type: 'string' }] }
@@ -323,7 +323,7 @@ const calculatorAddon = {
   fields: [
     { name: 'id', title: 'Add-on ID', type: 'string' },
     { name: 'title', title: 'Feature title', type: 'string' },
-    { name: 'price', title: 'Add-on price (EUR)', type: 'number' },
+    { name: 'price', title: 'Add-on price (GBP)', type: 'number' },
     { name: 'description', title: 'Description', type: 'text' }
   ],
   preview: { select: { title: 'title', subtitle: 'price' } }
@@ -353,7 +353,7 @@ export const calculatorConfig = {
     { name: 'eyebrow', title: 'Eyebrow', type: 'string' },
     { name: 'title', title: 'Heading', type: 'string' },
     { name: 'body', title: 'Intro copy', type: 'text' },
-    { name: 'currency', title: 'Currency code (e.g. EUR)', type: 'string', initialValue: 'EUR' },
+    { name: 'currency', title: 'Currency code (e.g. GBP)', type: 'string', initialValue: 'GBP' },
     { name: 'services', title: 'Services & pricing', type: 'array', of: [calculatorService] }
   ],
   preview: { select: { title: 'title', subtitle: 'currency' } }

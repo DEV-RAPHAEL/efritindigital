@@ -1296,8 +1296,8 @@ function CtaSection({ section }) {
   );
 }
 
-function formatCurrency(amount, currency = 'EUR') {
-  return new Intl.NumberFormat('en-IE', {
+function formatCurrency(amount, currency = 'GBP') {
+  return new Intl.NumberFormat('en-GB', {
     style: 'currency',
     currency,
     maximumFractionDigits: 0
@@ -1308,7 +1308,7 @@ function QuoteCalculatorSection({ section }) {
   const { site, calculator } = useSiteData();
   const config = section?.services?.length ? section : calculator;
   const serviceList = config.services || [];
-  const currency = config.currency || 'EUR';
+  const currency = config.currency || 'GBP';
 
   const [step, setStep] = useState(1);
   const [serviceId, setServiceId] = useState('');
@@ -1449,7 +1449,7 @@ function QuoteCalculatorSection({ section }) {
                 <div className="calc-panel-head">
                   <div>
                     <h3>Step 3: Choose add-on features</h3>
-                    <p className="calc-panel-sub">Toggle any extra features you want included. Every add-on updates your Euro estimate live.</p>
+                    <p className="calc-panel-sub">Toggle any extra features you want included. Every add-on updates your estimate live.</p>
                   </div>
                   {addonIds.length > 0 && (
                     <button type="button" className="calc-clear-btn" onClick={() => setAddonIds([])}>
@@ -1528,7 +1528,7 @@ function QuoteCalculatorSection({ section }) {
                       });
 
                       if (via === 'mailto') {
-                        setNote('Your email app will open with your itemized Euro estimate.');
+                        setNote('Your email app will open with your itemized estimate.');
                       } else {
                         form.reset();
                         setNote(`Quote request sent for ${selectedType.title} (${formatCurrency(total, currency)}) — we will reply soon!`);
@@ -1610,7 +1610,7 @@ function QuoteCalculatorSection({ section }) {
               <strong>{formatCurrency(total, currency)}</strong>
             </div>
             <p className="calc-summary-note">
-              Guide estimate in Euro (€). Final scope & fixed quote are confirmed after our kickoff chat.
+              Guide estimate in GBP (£). Final scope & fixed quote are confirmed after our kickoff chat.
             </p>
             <a
               className="calc-whatsapp-link"

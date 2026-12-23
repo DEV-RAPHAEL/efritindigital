@@ -352,9 +352,9 @@ export const TESTIMONIALS = [
 
 export const CALCULATOR = {
   eyebrow: 'Project Cost Calculator',
-  title: 'Configure your service & see an instant Euro estimate',
-  body: 'Start by choosing the service you need, select the project type, and toggle any add-on features. Your total updates live in Euro (€).',
-  currency: 'EUR',
+  title: 'Configure your service & see an instant estimate',
+  body: 'Start by choosing the service you need, select the project type, and toggle any add-on features. Your total updates live in pounds (£).',
+  currency: 'GBP',
   services: [
     {
       id: 'website',
@@ -650,16 +650,16 @@ export const PAGES = {
         ],
         images: [img('h4_linkshowcase_img1.jpg'), img('h4_linkshowcase_img2.jpg'), img('h4_linkshowcase_img3.jpg')]
       },
-      { type: 'cta', eyebrow: 'Ready to move forward?', title: 'Let’s find the right next step', body: 'Want a quick Euro estimate first? Configure your project in our multi-step calculator.', href: '/calculator', label: 'Open Cost Calculator', newsletter: false }
+      { type: 'cta', eyebrow: 'Ready to move forward?', title: 'Let’s find the right next step', body: 'Want a quick estimate in pounds first? Configure your project in our multi-step calculator.', href: '/calculator', label: 'Open Cost Calculator', newsletter: false }
     ]
   },
 
   calculator: {
     slug: 'calculator',
     title: 'Website & Service Cost Calculator | Efritin Digital',
-    description: 'Estimate your Business Website, E-Commerce, LMS, SaaS, Digital Marketing, or Data Analysis project cost in Euro.',
+    description: 'Estimate your Business Website, E-Commerce, LMS, SaaS, Digital Marketing, or Data Analysis project cost in GBP (£).',
     sections: [
-      { type: 'pageHero', eyebrow: 'Home / Cost Calculator', title: 'Project cost calculator', body: 'Choose your service, select your website or project type, and add the features you need for an instant Euro estimate.' },
+      { type: 'pageHero', eyebrow: 'Home / Cost Calculator', title: 'Project cost calculator', body: 'Choose your service, select your website or project type, and add the features you need for an instant estimate in pounds (£).' },
       { type: 'calculator' },
       { type: 'faq', eyebrow: 'Pricing FAQs', title: 'Questions about project quotes', items: FAQS.slice(0, 5) }
     ]
@@ -702,12 +702,12 @@ export const PAGES = {
     title: 'Contact Efritin Digital',
     description: 'Tell Efritin Digital about your project and the next steps you have in mind.',
     sections: [
-      { type: 'pageHero', eyebrow: 'Home / Contact', title: 'Let’s talk about your project', body: 'Configure your service and add-ons below for an instant Euro estimate, or reach us directly.' },
+      { type: 'pageHero', eyebrow: 'Home / Contact', title: 'Let’s talk about your project', body: 'Configure your service and add-ons below for an instant GBP (£) estimate, or reach us directly.' },
       { type: 'calculator' },
       {
         type: 'offices',
         eyebrow: 'Get in touch', title: 'We look forward to hearing about your project',
-        items: [{ city: 'Efritin Digital', address: '13 Latham Road, Coventry CV5 6HR' }]
+        items: [{ city: 'Address', address: '13 Latham Road, Coventry CV5 6HR' }]
       },
       { type: 'cta', eyebrow: 'Prefer email?', title: 'Contact us directly', body: 'info@efritindigital.co.uk · +44 (0)7366683331', href: 'mailto:info@efritindigital.co.uk', label: 'Email Efritin Digital', newsletter: false }
     ]
