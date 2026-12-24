@@ -1361,8 +1361,8 @@ function QuoteCalculatorSection({ section }) {
   const basePrice = selectedType?.price || 0;
   const addonsTotal = selectedAddons.reduce((sum, item) => sum + (item.price || 0), 0);
   const subtotal = basePrice + addonsTotal;
-  const discountAmount = Math.round(subtotal * (discountPct / 100));
-  const total = Math.max(0, subtotal - discountAmount);
+  const total = Math.max(0, Math.round(subtotal * (1 - discountPct / 100)));
+  const discountAmount = Math.max(0, subtotal - total);
   const discountedOf = (amount, pct = basePct) => Math.max(0, Math.round(amount * (1 - pct / 100)));
 
   const chooseService = (svc) => {
