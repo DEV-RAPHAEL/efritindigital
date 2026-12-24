@@ -21,6 +21,7 @@ $cleanLine = static function (string $value): string {
 
 $name = $cleanLine((string) ($data['name'] ?? ''));
 $email = $cleanLine((string) ($data['email'] ?? ''));
+$phone = $cleanLine((string) ($data['phone'] ?? ''));
 $company = $cleanLine((string) ($data['company'] ?? ''));
 $service = $cleanLine((string) ($data['service'] ?? ''));
 $projectType = $cleanLine((string) ($data['projectType'] ?? ''));
@@ -49,6 +50,7 @@ $lines = [
   "Name: {$name}",
   "Email: {$email}",
 ];
+if ($phone !== '') $lines[] = "Phone: {$phone}";
 if ($company !== '') $lines[] = "Company / Website: {$company}";
 if ($service !== '') $lines[] = "Service: {$service}";
 if ($projectType !== '') $lines[] = "Project Type: {$projectType}";

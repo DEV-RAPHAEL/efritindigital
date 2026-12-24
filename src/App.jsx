@@ -1547,6 +1547,7 @@ function QuoteCalculatorSection({ section }) {
                         payload: {
                           name: String(data.get('name') || ''),
                           email: String(data.get('email') || ''),
+                          phone: String(data.get('phone') || ''),
                           company: String(data.get('company') || ''),
                           notes: String(data.get('notes') || ''),
                           service: selectedService.title,
@@ -1555,7 +1556,7 @@ function QuoteCalculatorSection({ section }) {
                           estimatedTotal: formatCurrency(total, currency)
                         },
                         mailtoSubject: `Quote request: ${selectedType.title} (${formatCurrency(total, currency)})`,
-                        mailtoBody: `Name: ${data.get('name')}\nEmail: ${data.get('email')}\n\n${breakdown}`
+                        mailtoBody: `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nPhone: ${data.get('phone')}\n\n${breakdown}`
                       });
 
                       if (via === 'mailto') {
@@ -1575,7 +1576,10 @@ function QuoteCalculatorSection({ section }) {
                     <label>Your name<input name="name" autoComplete="name" required /></label>
                     <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
                   </div>
-                  <label>Business name or current website (optional)<input name="company" placeholder="e.g. Acme Ltd / https://..." /></label>
+                  <div className="calc-form-row">
+                    <label>Phone number<input name="phone" type="tel" autoComplete="tel" placeholder="e.g. +44 7..." required /></label>
+                    <label>Business name or current website (optional)<input name="company" placeholder="e.g. Acme Ltd / https://..." /></label>
+                  </div>
                   <label>Project details or preferred timeline (optional)<textarea name="notes" rows="4" placeholder="Tell us about your goals, target launch date, or any specific features..." /></label>
                   <div className="calc-actions">
                     <button type="button" className="btn btn-ghost" onClick={() => setStep(3)}>← Edit add-ons</button>
