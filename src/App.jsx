@@ -2248,20 +2248,16 @@ function FestiveOfferModal() {
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
   const offer = site.festiveOffer;
   const enabled = Boolean(offer?.enabled);
 
   useEffect(() => {
-    if (!enabled || location.pathname.startsWith('/admin')) return undefined;
-    try {
-      if (window.sessionStorage.getItem('efritin_festive_seen') === '1') return undefined;
-    } catch {
-      // Ignore storage access restrictions.
-    }
+    if (!enabled || dismissed || location.pathname !== '/') return undefined;
     const timer = window.setTimeout(() => setOpen(true), 900);
     return () => window.clearTimeout(timer);
-  }, [enabled, location.pathname]);
+  }, [enabled, dismissed, location.pathname]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -2274,11 +2270,7 @@ function FestiveOfferModal() {
 
   const dismiss = () => {
     setOpen(false);
-    try {
-      window.sessionStorage.setItem('efritin_festive_seen', '1');
-    } catch {
-      // Ignore storage access restrictions.
-    }
+    setDismissed(true);
   };
 
   const claimOffer = () => {
