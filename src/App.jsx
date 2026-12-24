@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { SANITY } from './config.js';
 import { CALCULATOR, FAQS, PAGES, POSTS, PROJECTS, SERVICES, SITE, TESTIMONIALS } from './content.js';
 import {
@@ -1352,9 +1352,18 @@ function QuoteCalculatorSection({ section }) {
   const selectedType = selectedService?.types?.find((item) => item.id === typeId) || null;
   const selectedAddons = (selectedService?.addons || []).filter((item) => addonIds.includes(item.id));
 
+  const festive = site.festiveOffer?.enabled ? site.festiveOffer : null;
+  const basePct = festive ? (festive.baseDiscountPercent ?? 30) : 0;
+  const bundlePct = festive ? (festive.bundleDiscountPercent ?? 35) : 0;
+  const minAddons = festive?.bundleMinAddons ?? 2;
+  const discountPct = festive ? (selectedAddons.length >= minAddons ? bundlePct : basePct) : 0;
+
   const basePrice = selectedType?.price || 0;
   const addonsTotal = selectedAddons.reduce((sum, item) => sum + (item.price || 0), 0);
-  const total = basePrice + addonsTotal;
+  const subtotal = basePrice + addonsTotal;
+  const discountAmount = Math.round(subtotal * (discountPct / 100));
+  const total = Math.max(0, subtotal - discountAmount);
+  const discountedOf = (amount, pct = basePct) => Math.max(0, Math.round(amount * (1 - pct / 100)));
 
   const chooseService = (svc) => {
     if (svc.id !== serviceId) {
@@ -1394,6 +1403,17 @@ function QuoteCalculatorSection({ section }) {
           {(section?.body || config.body) && <p className="section-lead">{section?.body || config.body}</p>}
         </div>
 
+        {festive && (
+          <div className="calc-festive-banner" role="note">
+            <span className="calc-festive-pill">{festive.badge || 'Festive Offer'}</span>
+            <p>
+              {selectedAddons.length >= minAddons
+                ? `${bundlePct}% Festive Bundle Discount active on your quote!`
+                : `${basePct}% off all packages — add ${minAddons}+ features to unlock ${bundlePct}% off your entire quote.`}
+            </p>
+          </div>
+        )}
+
         <nav className="calc-stepper" aria-label="Calculator steps">
           {steps.map((item) => (
             <button
@@ -1416,24 +1436,29 @@ function QuoteCalculatorSection({ section }) {
                 <h3>Step 1: Select a service</h3>
                 <p className="calc-panel-sub">Click the service you need to configure your options and add-on features.</p>
                 <div className="calc-service-grid">
-                  {serviceList.map((svc) => (
-                    <button
-                      key={svc.id}
-                      type="button"
-                      className={`calc-choice-card${serviceId === svc.id ? ' selected' : ''}`}
-                      onClick={() => chooseService(svc)}
-                    >
-                      {svc.icon && <img className="calc-choice-icon" src={svc.icon} alt="" />}
-                      <div className="calc-choice-copy">
-                        <strong>{svc.title}</strong>
-                        <span>{svc.subtitle}</span>
-                        <small className="calc-from-price">
-                          From {formatCurrency(Math.min(...(svc.types || []).map((t) => t.price || 0)), currency)}
-                        </small>
-                      </div>
-                      <span className="calc-choice-arrow" aria-hidden="true">→</span>
-                    </button>
-                  ))}
+                  {serviceList.map((svc) => {
+                    const minPrice = Math.min(...(svc.types || []).map((t) => t.price || 0));
+                    const finalMin = festive ? discountedOf(minPrice) : minPrice;
+                    return (
+                      <button
+                        key={svc.id}
+                        type="button"
+                        className={`calc-choice-card${serviceId === svc.id ? ' selected' : ''}`}
+                        onClick={() => chooseService(svc)}
+                      >
+                        {svc.icon && <img className="calc-choice-icon" src={svc.icon} alt="" />}
+                        <div className="calc-choice-copy">
+                          <strong>{svc.title}</strong>
+                          <span>{svc.subtitle}</span>
+                          <small className="calc-from-price">
+                            From {formatCurrency(finalMin, currency)}
+                            {festive && <del className="calc-price-strike">{formatCurrency(minPrice, currency)}</del>}
+                          </small>
+                        </div>
+                        <span className="calc-choice-arrow" aria-hidden="true">→</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1455,7 +1480,17 @@ function QuoteCalculatorSection({ section }) {
                           {option.badge && <span className="calc-badge">{option.badge}</span>}
                           <h4>{option.title}</h4>
                         </div>
-                        <strong className="calc-price-tag">{formatCurrency(option.price, currency)}</strong>
+                        <div className="calc-price-stack">
+                          <strong className="calc-price-tag">
+                            {formatCurrency(festive ? discountedOf(option.price) : option.price, currency)}
+                          </strong>
+                          {festive && (
+                            <span className="calc-price-meta">
+                              <del className="calc-price-strike">{formatCurrency(option.price, currency)}</del>
+                              <em>-{basePct}%</em>
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <p>{option.description}</p>
                       {option.includes?.length > 0 && (
@@ -1535,6 +1570,12 @@ function QuoteCalculatorSection({ section }) {
                       `Service: ${selectedService.title}`,
                       `Project Type: ${selectedType.title} (${formatCurrency(basePrice, currency)})`,
                       `Add-ons:\n${addonsSummary}`,
+                      ...(festive
+                        ? [
+                            `Subtotal: ${formatCurrency(subtotal, currency)}`,
+                            `Festive Discount (${discountPct}% off): -${formatCurrency(discountAmount, currency)}`
+                          ]
+                        : []),
                       `Estimated Total: ${formatCurrency(total, currency)}`,
                       `Company / Website: ${data.get('company') || 'N/A'}`,
                       `Notes: ${data.get('notes') || 'N/A'}`
@@ -1553,6 +1594,7 @@ function QuoteCalculatorSection({ section }) {
                           service: selectedService.title,
                           projectType: selectedType.title,
                           addons: selectedAddons.map((a) => `${a.title} (+${formatCurrency(a.price, currency)})`),
+                          ...(festive ? { festiveDiscount: `${discountPct}% (-${formatCurrency(discountAmount, currency)})` } : {}),
                           estimatedTotal: formatCurrency(total, currency)
                         },
                         mailtoSubject: `Quote request: ${selectedType.title} (${formatCurrency(total, currency)})`,
@@ -1636,6 +1678,19 @@ function QuoteCalculatorSection({ section }) {
                       </div>
                     ))}
                   </div>
+                )}
+
+                {festive && subtotal > 0 && (
+                  <>
+                    <div className="calc-summary-line">
+                      <span>Standard subtotal</span>
+                      <strong>{formatCurrency(subtotal, currency)}</strong>
+                    </div>
+                    <div className="calc-summary-line calc-summary-discount">
+                      <span>Festive discount ({discountPct}% off)</span>
+                      <strong>-{formatCurrency(discountAmount, currency)}</strong>
+                    </div>
+                  </>
                 )}
               </div>
             )}
@@ -2188,6 +2243,90 @@ function AdminDevNotice() {
   );
 }
 
+function FestiveOfferModal() {
+  const { site } = useSiteData();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+
+  const offer = site.festiveOffer;
+  const enabled = Boolean(offer?.enabled);
+
+  useEffect(() => {
+    if (!enabled || location.pathname.startsWith('/admin')) return undefined;
+    try {
+      if (window.sessionStorage.getItem('efritin_festive_seen') === '1') return undefined;
+    } catch {
+      // Ignore storage access restrictions.
+    }
+    const timer = window.setTimeout(() => setOpen(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [enabled, location.pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') dismiss();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  const dismiss = () => {
+    setOpen(false);
+    try {
+      window.sessionStorage.setItem('efritin_festive_seen', '1');
+    } catch {
+      // Ignore storage access restrictions.
+    }
+  };
+
+  const claimOffer = () => {
+    dismiss();
+    const target = offer?.ctaHref || '/calculator';
+    if (target.startsWith('/')) {
+      navigate(target);
+    } else {
+      window.location.href = target;
+    }
+  };
+
+  if (!enabled || !open) return null;
+
+  return (
+    <div
+      className="festive-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dismiss();
+      }}
+    >
+      <div
+        className="festive-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="festive-modal-title"
+      >
+        <button type="button" className="festive-close" aria-label="Close festive offer" onClick={dismiss}>
+          ×
+        </button>
+        <span className="festive-badge">{offer.badge || 'Festive Season Offer'}</span>
+        <h2 id="festive-modal-title">{offer.title || 'Save 30% – 35% this festive season'}</h2>
+        <p>{offer.body}</p>
+        {offer.highlight && <div className="festive-highlight">{offer.highlight}</div>}
+        <div className="festive-actions">
+          <button type="button" className="btn" onClick={claimOffer}>
+            {offer.ctaLabel || 'Claim Festive Pricing'} <Arrow />
+          </button>
+          <button type="button" className="festive-later" onClick={dismiss}>
+            Maybe later
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [cmsState, setCmsState] = useState({
     site: INITIAL_SITE,
@@ -2248,6 +2387,7 @@ export default function App() {
         <Route path="/admin/*" element={<AdminDevNotice />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <FestiveOfferModal />
       <Footer />
     </SiteContext.Provider>
   );

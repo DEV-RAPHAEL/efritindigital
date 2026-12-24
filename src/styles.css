@@ -870,3 +870,32 @@ blockquote cite { display: block; font-size: 15px; font-weight: 600; color: var(
   .calc-form-row { grid-template-columns: 1fr; }
   .calc-panel { padding: 22px 18px; }
 }
+
+/* Festive Discount & Entry Popup */
+.calc-festive-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 20px; margin-bottom: 22px; border: 1px solid rgba(241, 91, 42, .3); border-radius: 16px; background: linear-gradient(90deg, rgba(241, 91, 42, .1), rgba(241, 91, 42, .03)); }
+.calc-festive-pill { padding: 4px 12px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.calc-festive-banner p { margin: 0; color: var(--ink); font-size: 14px; font-weight: 600; }
+.calc-price-strike { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 500; text-decoration: line-through; }
+.calc-price-stack { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.calc-price-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.calc-price-meta .calc-price-strike { margin-left: 0; }
+.calc-price-meta em { font-style: normal; padding: 2px 7px; border-radius: 999px; background: rgba(37, 211, 102, .16); color: #0e6f33; font-size: 11px; font-weight: 700; }
+.calc-summary-discount { color: #5ce890; }
+.calc-summary-discount strong { color: #5ce890; }
+
+.festive-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(12, 13, 20, .72); backdrop-filter: blur(6px); animation: festiveFade .25s ease both; }
+.festive-modal { position: relative; width: min(540px, 100%); padding: 42px 36px 34px; border-radius: 26px; background: linear-gradient(155deg, #17171c 0%, #111111 65%, #23140f 100%); color: #fff; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 30px 90px rgba(0, 0, 0, .45); animation: festivePop .32s cubic-bezier(.16, 1, .3, 1) both; }
+.festive-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%; background: rgba(255, 255, 255, .08); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; transition: .2s ease; }
+.festive-close:hover { background: var(--primary); border-color: var(--primary); }
+.festive-badge { display: inline-block; margin-bottom: 16px; padding: 6px 14px; border-radius: 999px; background: rgba(241, 91, 42, .2); color: #ff9a76; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.festive-modal h2 { color: #fff; font-size: clamp(28px, 3.6vw, 36px); line-height: 1.12; margin-bottom: 14px; }
+.festive-modal p { color: rgba(255, 255, 255, .78); font-size: 15px; line-height: 1.6; margin: 0 0 20px; }
+.festive-highlight { padding: 14px 18px; margin-bottom: 24px; border-radius: 14px; border: 1px solid rgba(241, 91, 42, .35); background: rgba(241, 91, 42, .12); color: #fff; font-size: 15px; font-weight: 600; }
+.festive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.festive-later { border: 0; background: none; padding: 6px 4px; color: rgba(255, 255, 255, .65); font-size: 14px; font-weight: 600; cursor: pointer; }
+.festive-later:hover { color: #fff; text-decoration: underline; }
+@keyframes festiveFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes festivePop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 560px) {
+  .festive-modal { padding: 34px 22px 26px; }
+}

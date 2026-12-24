@@ -156,6 +156,23 @@ export const siteSettings = {
     { name: 'contactFormEndpoint', title: 'Contact form webhook / Formspree URL (optional)', type: 'url' },
     { name: 'newsletterEndpoint', title: 'Newsletter webhook URL (optional)', type: 'url' },
     { name: 'socials', title: 'Social links', type: 'array', of: [navSubItem] },
+    {
+      name: 'festiveOffer',
+      title: 'Festive Season Offer & Popup',
+      type: 'object',
+      fields: [
+        { name: 'enabled', title: 'Enable festive discount & popup', type: 'boolean', initialValue: true },
+        { name: 'badge', title: 'Popup badge', type: 'string' },
+        { name: 'title', title: 'Popup heading', type: 'string' },
+        { name: 'body', title: 'Popup message', type: 'text' },
+        { name: 'highlight', title: 'Offer highlight pill', type: 'string' },
+        { name: 'ctaLabel', title: 'Button label', type: 'string' },
+        { name: 'ctaHref', title: 'Button destination URL', type: 'string' },
+        { name: 'baseDiscountPercent', title: 'Base package discount (%)', type: 'number' },
+        { name: 'bundleDiscountPercent', title: 'Bundle discount (%) with add-ons', type: 'number' },
+        { name: 'bundleMinAddons', title: 'Minimum add-ons for bundle discount', type: 'number' }
+      ]
+    },
     { name: 'copyright', title: 'Copyright text', type: 'string' }
   ],
   preview: { select: { title: 'brand', subtitle: 'email' } }

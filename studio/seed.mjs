@@ -159,6 +159,7 @@ async function run() {
       label: s.label,
       href: s.href
     })),
+    ...(SITE.festiveOffer ? { festiveOffer: { _type: 'object', ...SITE.festiveOffer } } : {}),
     copyright: SITE.copyright
   });
   console.log('✓ siteSettings');
@@ -204,7 +205,15 @@ async function run() {
     console.log(`✓ service: ${svc.slug}`);
   }
 
-  // 3. Blog posts
+  // 3. Blog posts (keep synced to POSTS)
+  const keepPostIds = new Set(POSTS.map((p) => `post-${p.slug}`));
+  const existingPosts = await client.fetch('*[_type == "post"]._id');
+  for (const id of existingPosts) {
+    if (!keepPostIds.has(id)) {
+      await client.delete(id);
+      console.log(`- deleted stale post: ${id}`);
+    }
+  }
   for (const post of POSTS) {
     const parsed = new Date(post.date);
     await client.createOrReplace({

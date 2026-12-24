@@ -25,6 +25,7 @@ $phone = $cleanLine((string) ($data['phone'] ?? ''));
 $company = $cleanLine((string) ($data['company'] ?? ''));
 $service = $cleanLine((string) ($data['service'] ?? ''));
 $projectType = $cleanLine((string) ($data['projectType'] ?? ''));
+$festiveDiscount = $cleanLine((string) ($data['festiveDiscount'] ?? ''));
 $estimatedTotal = $cleanLine((string) ($data['estimatedTotal'] ?? ''));
 $notes = trim((string) ($data['notes'] ?? $data['message'] ?? ''));
 
@@ -60,6 +61,7 @@ if (count($addons) > 0) {
     $lines[] = "  - " . $cleanLine((string) $addon);
   }
 }
+if ($festiveDiscount !== '') $lines[] = "Festive Discount: {$festiveDiscount}";
 if ($estimatedTotal !== '') $lines[] = "Estimated Total: {$estimatedTotal}";
 if ($notes !== '') $lines[] = "\nNotes / Message:\n{$notes}";
 

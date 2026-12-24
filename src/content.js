@@ -47,7 +47,7 @@ export const SERVICES = [
     faqEyebrow: 'Web design FAQs',
     faqTitle: 'Common questions about website projects',
     faqs: [
-      { title: 'How long does a typical website take?', body: 'Most small-business websites take between 3 and 6 weeks depending on the number of pages and how quickly content is ready.' },
+      { title: 'How long does a typical website take?', body: 'Most business websites take between 3 and 6 weeks depending on the number of pages and how quickly content is ready.' },
       { title: 'Can you redesign my existing website?', body: 'Yes. We can review what is working, refresh the structure and design, and preserve important links and search visibility.' },
       { title: 'Will my website work properly on mobile phones?', body: 'Every website we build is responsive from the ground up and tested across mobile, tablet and desktop viewports.' },
       { title: 'Can you help with website copy and images?', body: 'Yes. We help refine page messaging for clarity and guide you on photography, graphics and layout.' }
@@ -104,7 +104,7 @@ export const SERVICES = [
     faqTitle: 'Common questions about digital marketing',
     faqs: [
       { title: 'Which marketing channels do you recommend?', body: 'It depends on your business model and audience. We recommend only the channels—such as local SEO, search ads or social media—that match your goals.' },
-      { title: 'Do I need a large ad budget to start?', body: 'No. We help small businesses start with focused, manageable budgets and scale once results are proven.' },
+      { title: 'Do I need a large ad budget to start?', body: 'No. We help businesses start with focused, manageable budgets and scale once results are proven.' },
       { title: 'Can you work alongside my existing website?', body: 'Yes, and if landing pages need clearer calls to action or tracking before campaigns start, we can help improve those too.' },
       { title: 'How will I know if campaigns are working?', body: 'We track clear metrics like enquiries, traffic quality and conversions and walk you through them in plain language.' }
     ],
@@ -179,7 +179,7 @@ export const PROJECTS = [
     title: 'Merryhub360',
     category: 'Digital Marketing',
     client: 'Merryhub360',
-    year: '2025',
+    year: '2026',
     image: img('merryhub360.jpg'),
     gallery: [img('merryhub360-insights.jpg')],
     href: '/case-studies/merryhub360',
@@ -201,7 +201,7 @@ export const PROJECTS = [
     title: 'Hairniluxe',
     category: 'Web Design',
     client: 'Hairniluxe',
-    year: '2025',
+    year: '2026',
     image: img('hairniluxe.jpg'),
     previewDesktop: img('hairniluxe-desktop.jpg'),
     previewMobile: img('hairniluxe-mobile.jpg'),
@@ -224,7 +224,7 @@ export const PROJECTS = [
     title: 'Seis Collection',
     category: 'Data Analysis',
     client: 'Seis Collection',
-    year: '2025',
+    year: '2026',
     image: img('project_13-1024x736.jpg'),
     href: '/case-studies/seis-collection',
     summary: 'Structured performance reporting turning sales, traffic, and customer logs into clear business insights.',
@@ -241,8 +241,8 @@ export const PROJECTS = [
 
 export const POSTS = [
   {
-    slug: 'what-small-business-websites-need-above-the-fold',
-    title: 'What Small Business Websites Actually Need Above the Fold',
+    slug: 'what-business-websites-need-above-the-fold',
+    title: 'What Business Websites Actually Need Above the Fold',
     category: 'Web Design',
     date: '12 Dec 2026',
     readTime: '4 min read',
@@ -250,12 +250,12 @@ export const POSTS = [
     authorRole: 'Web & UX Practice',
     featured: true,
     image: img('blog_12-1024x683.jpg'),
-    href: '/news/what-small-business-websites-need-above-the-fold',
+    href: '/news/what-business-websites-need-above-the-fold',
     excerpt: 'Visitors decide in seconds whether your business can help them. Here is how to structure your opening headline, proof and call to action.',
     tags: ['Web Design', 'UX', 'Conversion'],
     body: [
       'When a potential customer lands on your homepage, they are usually trying to answer three quick questions: what do you do, who is it for, and what should I do next?',
-      'Many small business websites bury those answers under vague slogans or oversized carousels. A clear, specific headline paired with a plain-English summary immediately builds confidence.',
+      'Many business websites bury those answers under vague slogans or oversized carousels. A clear, specific headline paired with a plain-English summary immediately builds confidence.',
       'Just as important is giving visitors one obvious next step—whether that is booking a consultation, requesting a quote, or exploring your core services—without competing buttons pulling attention in five directions.',
       'Before worrying about complex animations or extra pages, verify that your opening screen reads cleanly on a mobile phone and loads quickly over everyday connections.'
     ]
@@ -272,9 +272,9 @@ export const POSTS = [
     image: img('blog_11-1024x683.jpg'),
     href: '/news/practical-digital-marketing-for-local-businesses',
     excerpt: 'You do not need to be on every social platform at once. Focus on the channels where high-intent customers are already searching.',
-    tags: ['Digital Marketing', 'Local SEO', 'Small Business'],
+    tags: ['Digital Marketing', 'Local SEO', 'Business Growth'],
     body: [
-      'Small businesses often feel pressured to post daily on every social network, run paid ads, and publish long newsletters simultaneously. Usually, spreading effort too thin leads to burnout without clear results.',
+      'Businesses often feel pressured to post daily on every social network, run paid ads, and publish long newsletters simultaneously. Usually, spreading effort too thin leads to burnout without clear results.',
       'A steadier approach starts with intent: make sure people actively searching for your service in your area can find accurate information, reviews, and an easy contact path.',
       'Once your search profile and core service pages are solid, layer on one or two focused campaigns—measuring actual enquiries rather than vanity impressions.'
     ]
@@ -320,7 +320,7 @@ export const POSTS = [
 
 export const FAQS = [
   { title: 'What services does Efritin Digital offer?', body: 'We offer web design, digital marketing and data analysis.', showOnHome: true },
-  { title: 'Do you work with startups or only established businesses?', body: 'We work with individuals, startups, small and medium sized businesses, and established organisations.', showOnHome: true },
+  { title: 'Do you work with startups or only established businesses?', body: 'We work with individuals, startups, growing businesses, and established organisations.', showOnHome: true },
   { title: 'Do you manage social media accounts?', body: 'We can discuss the platforms, content and level of support that would suit your business.', showOnHome: true },
   { title: 'Do I need technical knowledge to work with you?', body: 'No. We’ll explain the process clearly and guide you through each step.', showOnHome: true },
   { title: 'Can I request more than one service?', body: 'Yes. Tell us about your goals and we can discuss the combination of services that makes sense.', showOnHome: true },
@@ -472,7 +472,19 @@ export const SITE = {
   tagline: 'Your Digital Partner for Business Growth',
   logo: img('efritin-logo.png'),
   defaultTitle: 'Efritin Digital | Your Digital Partner for Business Growth',
-  defaultDescription: 'Web design, digital marketing and data analysis for small businesses ready to grow.',
+  defaultDescription: 'Web design, digital marketing and data analysis for businesses ready to grow.',
+  festiveOffer: {
+    enabled: true,
+    badge: 'Festive Season Offer',
+    title: 'Save 30% – 35% on your digital project this festive period',
+    body: 'Launch a Business Website, E-Commerce store, digital marketing campaign, or analytics dashboard with 30% off base packages — and unlock 35% off when you add 2 or more features.',
+    highlight: 'Business Website now £529 (was £755) · 30% off',
+    ctaLabel: 'Claim Festive Pricing',
+    ctaHref: '/calculator',
+    baseDiscountPercent: 30,
+    bundleDiscountPercent: 35,
+    bundleMinAddons: 2
+  },
   headerCta: { label: 'Get In Touch', href: '/contact' },
   nav: [
     { label: 'Home', href: '/' },
@@ -517,13 +529,13 @@ export const PAGES = {
   home: {
     slug: 'home',
     title: 'Efritin Digital | Your Digital Partner for Business Growth',
-    description: 'Web design, digital marketing and data analysis for small businesses ready to grow.',
+    description: 'Web design, digital marketing and data analysis for businesses ready to grow.',
     sections: [
       {
         type: 'hero',
         eyebrow: 'WEB DESIGN · DIGITAL MARKETING · DATA ANALYSIS',
         title: 'Your digital partner|for business growth',
-        body: 'We help small businesses build a stronger digital presence, connect with the right customers, and make smarter decisions through data.',
+        body: 'We help businesses build a stronger digital presence, connect with the right customers, and make smarter decisions through data.',
         heroImage: img('service_7-768x432.jpg'),
         cta: { label: 'Let’s discuss your project', href: '/contact' }
       },
@@ -586,18 +598,18 @@ export const PAGES = {
   about: {
     slug: 'about-us',
     title: 'About Efritin Digital',
-    description: 'Learn how Efritin Digital helps small businesses use digital tools in practical, useful ways.',
+    description: 'Learn how Efritin Digital helps businesses use digital tools in practical, useful ways.',
     sections: [
       {
         type: 'pageHero', eyebrow: 'Home / About Us', title: 'Digital solutions with your goals at heart',
-        body: 'A practical, collaborative digital partner for small businesses.', heroImage: img('h4_linkshowcase_img1.jpg')
+        body: 'A practical, collaborative digital partner for businesses.', heroImage: img('h4_linkshowcase_img1.jpg')
       },
       {
         type: 'split', eyebrow: 'About Efritin Digital', title: 'Digital tools should work for real business needs',
-        body: 'We help small businesses strengthen their online presence through web design, reach their audiences through digital marketing, and make more informed decisions through data analysis. Our approach starts by understanding your business, agreeing clear objectives and building a solution suited to your needs.',
+        body: 'We help businesses strengthen their online presence through web design, reach their audiences through digital marketing, and make more informed decisions through data analysis. Our approach starts by understanding your business, agreeing clear objectives and building a solution suited to your needs.',
         image: img('h4_linkshowcase_img2.jpg'),
         features: [
-          { title: 'Our mission', body: 'To help small businesses make better use of digital technology through practical, creative and data informed solutions.' },
+          { title: 'Our mission', body: 'To help businesses make better use of digital technology through practical, creative and data informed solutions.' },
           { title: 'Our vision', body: 'To become a trusted digital partner for businesses building their online presence, understanding performance and pursuing sustainable growth.' }
         ]
       },
@@ -617,7 +629,7 @@ export const PAGES = {
 
   services: {
     slug: 'our-services',
-    title: 'Digital Services for Small Businesses | Efritin Digital',
+    title: 'Digital Services for Businesses | Efritin Digital',
     description: 'Web design, digital marketing and data analysis shaped around your business goals.',
     sections: [
       { type: 'pageHero', variant: 'services', eyebrow: 'Home / Services', title: 'Digital services to move your business forward', body: 'Practical support for your online presence, marketing and business insight.', heroImage: img('service_3-768x512.jpg') },
@@ -664,7 +676,7 @@ export const PAGES = {
   news: {
     slug: 'blog',
     title: 'Blog & Insights | Efritin Digital',
-    description: 'Practical guides on web design, digital marketing and data analysis for small businesses.',
+    description: 'Practical guides on web design, digital marketing and data analysis for businesses.',
     sections: [
       { type: 'pageHero', eyebrow: 'Home / Blog', title: 'Practical digital insights', body: 'Guides and ideas on websites, marketing and making better use of business data.' },
       {

@@ -201,7 +201,10 @@ export function normalizeSiteSettings(raw, fallbackSite, liveServices = []) {
   const merged = {
     ...fallbackSite,
     ...clean,
-    logo: clean.logoUrl || fallbackSite.logo
+    logo: clean.logoUrl || fallbackSite.logo,
+    ...(fallbackSite.festiveOffer || clean.festiveOffer
+      ? { festiveOffer: { ...(fallbackSite.festiveOffer || {}), ...(clean.festiveOffer || {}) } }
+      : {})
   };
 
   const serviceSubmenu = liveServices
