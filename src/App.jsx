@@ -85,9 +85,12 @@ function whatsappHref(phone = '', text = 'Hi Efritin Digital, I would like to di
 
 async function submitLeadForm({ site, payload, mailtoSubject, mailtoBody }) {
   if (site.contactFormEndpoint) {
+    const isGoogleScript = /script\.google(usercontent)?\.com/i.test(site.contactFormEndpoint);
     const res = await fetch(site.contactFormEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: isGoogleScript
+        ? { 'Content-Type': 'text/plain;charset=utf-8' }
+        : { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error('Endpoint submission failed');

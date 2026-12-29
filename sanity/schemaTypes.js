@@ -154,7 +154,7 @@ export const siteSettings = {
     { name: 'address', title: 'Business address', type: 'string' },
     { name: 'email', title: 'Contact email', type: 'string' },
     { name: 'phone', title: 'Contact phone', type: 'string' },
-    { name: 'contactFormEndpoint', title: 'Contact form webhook / Formspree URL (optional)', type: 'url' },
+    { name: 'contactFormEndpoint', title: 'Contact form webhook / Google Apps Script / Formspree URL (optional)', type: 'url' },
     { name: 'newsletterEndpoint', title: 'Newsletter webhook URL (optional)', type: 'url' },
     { name: 'socials', title: 'Social links', type: 'array', of: [navSubItem] },
     {
