@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /contact.php
+
+Sitemap: https://efritindigital.co.uk/sitemap.xml

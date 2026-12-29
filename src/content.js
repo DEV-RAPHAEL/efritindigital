@@ -469,8 +469,10 @@ export const CALCULATOR = {
 
 export const SITE = {
   brand: 'Efritin Digital',
+  siteUrl: 'https://efritindigital.co.uk',
   tagline: 'Your Digital Partner for Business Growth',
   logo: img('efritin-logo.png'),
+  ogImage: img('service_7-768x432.jpg'),
   defaultTitle: 'Efritin Digital | Your Digital Partner for Business Growth',
   defaultDescription: 'Web design, digital marketing and data analysis for businesses ready to grow.',
   festiveOffer: {

@@ -202,6 +202,7 @@ export function normalizeSiteSettings(raw, fallbackSite, liveServices = []) {
     ...fallbackSite,
     ...clean,
     logo: clean.logoUrl || fallbackSite.logo,
+    ogImage: clean.ogImageUrl || fallbackSite.ogImage,
     ...(fallbackSite.festiveOffer || clean.festiveOffer
       ? { festiveOffer: { ...(fallbackSite.festiveOffer || {}), ...(clean.festiveOffer || {}) } }
       : {})
@@ -232,7 +233,8 @@ export async function fetchSanityQuery(query) {
 export const SITE_DATA_QUERY = `{
   "settings": *[_type == "siteSettings"][0]{
     ...,
-    "logoUrl": logo.asset->url
+    "logoUrl": logo.asset->url,
+    "ogImageUrl": ogImage.asset->url
   },
   "services": *[_type == "service"] | order(order asc, _createdAt asc){
     ...,

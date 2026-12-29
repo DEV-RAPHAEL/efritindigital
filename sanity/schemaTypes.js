@@ -144,6 +144,7 @@ export const siteSettings = {
     { name: 'logo', title: 'Logo', type: 'image' },
     { name: 'defaultTitle', title: 'Default SEO title', type: 'string' },
     { name: 'defaultDescription', title: 'Default SEO description', type: 'text' },
+    { name: 'ogImage', title: 'Default social share image (OG image)', type: 'image', options: { hotspot: true } },
     { name: 'headerCta', title: 'Header CTA button', type: 'object', fields: ctaField.fields },
     { name: 'nav', title: 'Header navigation', type: 'array', of: [navItem] },
     { name: 'footerLinks', title: 'Footer links', type: 'array', of: [navSubItem] },

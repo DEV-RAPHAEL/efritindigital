@@ -144,13 +144,113 @@ function scrollToTop() {
   });
 }
 
-function usePageMeta(title, description) {
+function setMetaTag(selector, attrName, attrValue, content) {
+  let tag = document.head.querySelector(selector);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
+function setCanonicalLink(url) {
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', url);
+}
+
+function setRouteJsonLd(schemas) {
+  const existing = document.getElementById('route-jsonld');
+  const list = (Array.isArray(schemas) ? schemas : [schemas]).filter(Boolean);
+  if (!list.length) {
+    if (existing) existing.remove();
+    return;
+  }
+  let script = existing;
+  if (!script) {
+    script = document.createElement('script');
+    script.id = 'route-jsonld';
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(list.length === 1 ? list[0] : list);
+}
+
+function toAbsoluteUrl(baseUrl, pathOrUrl) {
+  const base = (baseUrl || 'https://efritindigital.co.uk').replace(/\/+$/, '');
+  if (!pathOrUrl) return base;
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  return `${base}${pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`}`;
+}
+
+function buildBreadcrumbSchema(baseUrl, items = []) {
+  if (!items.length) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: toAbsoluteUrl(baseUrl, item.path)
+    }))
+  };
+}
+
+function usePageMeta(title, description, options = {}) {
   const { site } = useSiteData();
+  const { pathname } = useLocation();
+  const serializedSchema = options.jsonLd ? JSON.stringify(options.jsonLd) : '';
+
   useEffect(() => {
-    document.title = title || site.defaultTitle || site.brand;
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', description || site.defaultDescription || '');
-  }, [title, description, site.defaultTitle, site.defaultDescription, site.brand]);
+    const baseUrl = (site.siteUrl || 'https://efritindigital.co.uk').replace(/\/+$/, '');
+    const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    const canonicalUrl = toAbsoluteUrl(baseUrl, cleanPath);
+    const resolvedTitle = title || site.defaultTitle || site.brand || 'Efritin Digital';
+    const resolvedDesc = description || site.defaultDescription || '';
+    const resolvedImage = toAbsoluteUrl(baseUrl, options.image || site.ogImage || site.logo);
+    const ogType = options.type || 'website';
+    const robotsValue = options.noindex ? 'noindex, nofollow' : 'index, follow';
+
+    document.title = resolvedTitle;
+    setCanonicalLink(canonicalUrl);
+    setMetaTag('meta[name="description"]', 'name', 'description', resolvedDesc);
+    setMetaTag('meta[name="robots"]', 'name', 'robots', robotsValue);
+
+    setMetaTag('meta[property="og:type"]', 'property', 'og:type', ogType);
+    setMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', site.brand || 'Efritin Digital');
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', resolvedTitle);
+    setMetaTag('meta[property="og:description"]', 'property', 'og:description', resolvedDesc);
+    setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', resolvedImage);
+
+    setMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', resolvedTitle);
+    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', resolvedDesc);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', resolvedImage);
+
+    const parsedSchemas = serializedSchema ? JSON.parse(serializedSchema) : [];
+    setRouteJsonLd(parsedSchemas);
+  }, [
+    title,
+    description,
+    options.image,
+    options.type,
+    options.noindex,
+    serializedSchema,
+    pathname,
+    site.siteUrl,
+    site.defaultTitle,
+    site.defaultDescription,
+    site.brand,
+    site.ogImage,
+    site.logo
+  ]);
 }
 
 function AnimatedNumber({ value }) {
@@ -1806,7 +1906,8 @@ function RichArticleBody({ body = [] }) {
 }
 
 function Page({ slug, fallback }) {
-  const { services, projects, posts, faqs, testimonials } = useSiteData();
+  const { site, services, projects, posts, faqs, testimonials } = useSiteData();
+  const { pathname } = useLocation();
   const [page, setPage] = useState(fallback);
 
   useEffect(() => {
@@ -1856,7 +1957,35 @@ function Page({ slug, fallback }) {
     return { ...page, sections };
   }, [page, slug, services, projects, posts, faqs, testimonials]);
 
-  usePageMeta(hydratedPage.title || fallback.title, hydratedPage.description || fallback.description);
+  const pageSeoSchemas = useMemo(() => {
+    const schemas = [];
+    const baseUrl = site.siteUrl || 'https://efritindigital.co.uk';
+    const heroSection = (hydratedPage.sections || []).find((s) => s.type === 'pageHero');
+    if (slug !== 'home') {
+      const label = heroSection?.title || hydratedPage.title || fallback.title || 'Page';
+      schemas.push(buildBreadcrumbSchema(baseUrl, [{ name: 'Home', path: '/' }, { name: label, path: pathname }]));
+    }
+    const faqSection = (hydratedPage.sections || []).find((s) => s.type === 'faq' && s.items?.length);
+    if (faqSection) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqSection.items.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer
+          }
+        }))
+      });
+    }
+    return schemas;
+  }, [hydratedPage, fallback.title, slug, pathname, site.siteUrl]);
+
+  usePageMeta(hydratedPage.title || fallback.title, hydratedPage.description || fallback.description, {
+    jsonLd: pageSeoSchemas
+  });
   useReveal(hydratedPage);
 
   return (
@@ -1868,7 +1997,7 @@ function Page({ slug, fallback }) {
 
 function ServiceDetailPage() {
   const { slug } = useParams();
-  const { services } = useSiteData();
+  const { site, services } = useSiteData();
 
   useEffect(() => {
     scrollToTop();
@@ -1880,7 +2009,38 @@ function ServiceDetailPage() {
     [serviceDoc, services]
   );
 
-  usePageMeta(pageData?.title, pageData?.description);
+  const serviceJsonLd = useMemo(() => {
+    if (!serviceDoc) return undefined;
+    const baseUrl = site.siteUrl || 'https://efritindigital.co.uk';
+    const serviceUrl = toAbsoluteUrl(baseUrl, `/our-services/${serviceDoc.slug}`);
+    return [
+      buildBreadcrumbSchema(baseUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Our Services', path: '/our-services' },
+        { name: serviceDoc.title, path: `/our-services/${serviceDoc.slug}` }
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: serviceDoc.title,
+        description: serviceDoc.seoDescription || serviceDoc.shortDescription,
+        serviceType: serviceDoc.title,
+        url: serviceUrl,
+        image: toAbsoluteUrl(baseUrl, serviceDoc.detailImage || serviceDoc.image || site.ogImage),
+        provider: {
+          '@type': 'ProfessionalService',
+          name: site.brand || 'Efritin Digital',
+          url: baseUrl
+        },
+        areaServed: 'United Kingdom'
+      }
+    ];
+  }, [serviceDoc, site.siteUrl, site.ogImage, site.brand]);
+
+  usePageMeta(pageData?.title, pageData?.description, {
+    image: serviceDoc?.detailImage || serviceDoc?.image,
+    jsonLd: serviceJsonLd
+  });
   useReveal(pageData);
 
   if (!pageData) {
@@ -1896,7 +2056,7 @@ function ServiceDetailPage() {
 
 function PostDetailPage() {
   const { slug } = useParams();
-  const { posts } = useSiteData();
+  const { site, posts } = useSiteData();
 
   useEffect(() => {
     scrollToTop();
@@ -1905,7 +2065,45 @@ function PostDetailPage() {
   const post = posts.find((item) => item.slug === slug);
   const related = posts.filter((item) => item.slug !== slug).slice(0, 3);
 
-  usePageMeta(post ? `${post.title} | Efritin Digital` : undefined, post?.seoDescription || post?.excerpt);
+  const postJsonLd = useMemo(() => {
+    if (!post) return undefined;
+    const baseUrl = site.siteUrl || 'https://efritindigital.co.uk';
+    const postUrl = toAbsoluteUrl(baseUrl, `/news/${post.slug}`);
+    return [
+      buildBreadcrumbSchema(baseUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/news' },
+        { name: post.title, path: `/news/${post.slug}` }
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.seoDescription || post.excerpt,
+        image: toAbsoluteUrl(baseUrl, post.image || site.ogImage),
+        datePublished: post.date || undefined,
+        mainEntityOfPage: postUrl,
+        author: {
+          '@type': 'Person',
+          name: post.authorName || site.brand || 'Efritin Digital Team'
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: site.brand || 'Efritin Digital',
+          logo: {
+            '@type': 'ImageObject',
+            url: toAbsoluteUrl(baseUrl, site.logo)
+          }
+        }
+      }
+    ];
+  }, [post, site.siteUrl, site.ogImage, site.brand, site.logo]);
+
+  usePageMeta(post ? `${post.title} | Efritin Digital` : undefined, post?.seoDescription || post?.excerpt, {
+    type: 'article',
+    image: post?.image,
+    jsonLd: postJsonLd
+  });
   useReveal(post);
 
   if (!post) {
@@ -1988,7 +2186,7 @@ function PostDetailPage() {
 
 function CaseStudyDetailPage() {
   const { slug } = useParams();
-  const { projects } = useSiteData();
+  const { site, projects } = useSiteData();
   const [previewDevice, setPreviewDevice] = useState('desktop');
   const viewportRef = useRef(null);
 
@@ -2005,7 +2203,35 @@ function CaseStudyDetailPage() {
   const project = projects.find((item) => item.slug === slug);
   const others = projects.filter((item) => item.slug !== slug).slice(0, 3);
 
-  usePageMeta(project ? `${project.title} | Case Study | Efritin Digital` : undefined, project?.summary);
+  const projectJsonLd = useMemo(() => {
+    if (!project) return undefined;
+    const baseUrl = site.siteUrl || 'https://efritindigital.co.uk';
+    return [
+      buildBreadcrumbSchema(baseUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Our Work', path: '/case-studies' },
+        { name: project.title, path: `/case-studies/${project.slug}` }
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        name: project.title,
+        description: project.summary,
+        image: toAbsoluteUrl(baseUrl, project.image || site.ogImage),
+        url: toAbsoluteUrl(baseUrl, `/case-studies/${project.slug}`),
+        creator: {
+          '@type': 'Organization',
+          name: site.brand || 'Efritin Digital'
+        },
+        about: project.category || 'Digital Project'
+      }
+    ];
+  }, [project, site.siteUrl, site.ogImage, site.brand]);
+
+  usePageMeta(project ? `${project.title} | Case Study | Efritin Digital` : undefined, project?.summary, {
+    image: project?.image,
+    jsonLd: projectJsonLd
+  });
   useReveal(project);
 
   if (!project) {
@@ -2229,6 +2455,10 @@ function Footer() {
 }
 
 function AdminDevNotice() {
+  usePageMeta('Sanity Studio | Efritin Digital', 'Editorial content management studio for Efritin Digital.', {
+    noindex: true
+  });
+
   return (
     <main className="route-page">
       <section className="page-hero">

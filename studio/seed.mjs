@@ -116,12 +116,14 @@ async function run() {
 
   // 1. Site Settings singleton
   const logoRef = await toImageField(SITE.logo);
+  const ogImageRef = await toImageField(SITE.ogImage);
   await client.createOrReplace({
     _id: 'siteSettings',
     _type: 'siteSettings',
     brand: SITE.brand,
     tagline: SITE.tagline,
     logo: logoRef,
+    ...(ogImageRef ? { ogImage: ogImageRef } : {}),
     defaultTitle: SITE.defaultTitle,
     defaultDescription: SITE.defaultDescription,
     headerCta: SITE.headerCta,
