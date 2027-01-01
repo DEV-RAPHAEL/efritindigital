@@ -94,6 +94,11 @@ async function submitLeadForm({ site, payload, mailtoSubject, mailtoBody }) {
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error('Endpoint submission failed');
+    const contentType = res.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const json = await res.json().catch(() => null);
+      if (json && json.ok === false) throw new Error(json.error || 'Endpoint submission failed');
+    }
     return 'endpoint';
   }
 

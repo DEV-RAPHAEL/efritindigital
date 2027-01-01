@@ -155,6 +155,7 @@ async function run() {
     address: SITE.address,
     email: SITE.email,
     phone: SITE.phone,
+    ...(SITE.contactFormEndpoint ? { contactFormEndpoint: SITE.contactFormEndpoint } : {}),
     socials: SITE.socials.map((s, i) => ({
       _type: 'navSubItem',
       _key: key('soc', i),

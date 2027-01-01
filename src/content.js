@@ -473,6 +473,7 @@ export const SITE = {
   tagline: 'Your Digital Partner for Business Growth',
   logo: img('efritin-logo.png'),
   ogImage: img('service_7-768x432.jpg'),
+  contactFormEndpoint: 'https://script.google.com/macros/s/AKfycbwLRE-xmRNe04QBYWzP7z9EoSR4GrQEix1jwRripTeS2zpn32DjiPCgmMzG3SOlY0fBKQ/exec',
   defaultTitle: 'Efritin Digital | Your Digital Partner for Business Growth',
   defaultDescription: 'Web design, digital marketing and data analysis for businesses ready to grow.',
   festiveOffer: {
